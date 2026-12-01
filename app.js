@@ -1323,6 +1323,83 @@ Most learners take four to six weeks working through the lessons at the suggeste
       if (error) { console.error('[CFI SAVE ERROR] progress insert failed:', error); return draftId || null; }
       return data?.id || null;
     };
+    // ── Anonymous-first CFI ───────────────────────────────────────────────────────────────
+    // A visitor can take the CFI with no account. The server function cfi_anon_submit stores the completed
+    // assessment. This device keeps only the assessment id and a secret claim token (never an email address).
+    // After the visitor verifies an email through a magic link, cfi_anon_claim moves it into their account.
+    const nfAnon = (() => {
+      const K = 'nf_cfi_anon_v1', D = 'nf_cfi_anon_draft_v1';
+      const rd = (k) => { try { return JSON.parse(window.localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+      const wr = (k, v) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+      const rm = (k) => { try { window.localStorage.removeItem(k); } catch (_) {} };
+      const uuid = () => (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = window.crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); });
+      let submitting = null, claiming = null;
+      return {
+        newId: uuid,
+        // Organisation assessments keep their existing sign-in requirement (a team link sets this flag).
+        orgRequiresAuth() { try { return !!window.sessionStorage.getItem('nf_org_assess'); } catch (_) { return false; } },
+        stored() { return rd(K); },
+        readDraft() { return rd(D); },
+        writeDraft(answers, cid) { wr(D, { cid: cid, answers: answers, t: Date.now() }); },
+        clearDraft() { rm(D); },
+        // Stores a finished assessment on the server (idempotent per cid, so a double click never makes two rows).
+        submitAndStore(result, answers, cid) {
+          if (submitting) return submitting;
+          submitting = (async () => {
+            try {
+              const { data, error } = await sb.rpc('cfi_anon_submit', { p_client_id: cid, p_version: CFI_VERSION, p_answers: answers, p_scores: result.scores, p_flags: result.flags || null });
+              if (error || !data || !data.ok) return { ok: false, error: (error && error.message) || (data && data.error) || 'failed' };
+              if (data.claim_token) wr(K, { id: data.id, token: data.claim_token, expires_at: data.expires_at, t: Date.now() });
+              else { const cur = rd(K); if (!cur || cur.id !== data.id) return { ok: false, error: 'no_token' }; }
+              rm(D);
+              return { ok: true, id: data.id };
+            } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+            finally { submitting = null; }
+          })();
+          return submitting;
+        },
+        // Reloads this device's saved anonymous result (needs id AND secret token, so nobody can read someone else's).
+        async load() {
+          const s = rd(K); if (!s || !s.id || !s.token) return null;
+          try {
+            const { data, error } = await sb.rpc('cfi_anon_get', { p_id: s.id, p_token: s.token });
+            if (error) return null;
+            if (!data || !data.ok) { rm(K); return null; }
+            if (data.claimed) rm(K);
+            return data;
+          } catch (_) { return null; }
+        },
+        // Sends the passwordless sign-in link. The email is NOT linked to the assessment here: ownership is only
+        // transferred after the link is opened and the address is verified (see claim()).
+        async sendLink(email) {
+          const e = String(email || '').trim().toLowerCase();
+          if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return { ok: false, error: 'invalid_email' };
+          try {
+            const { error } = await sb.auth.signInWithOtp({ email: e, options: { emailRedirectTo: window.location.origin + '/', shouldCreateUser: true } });
+            return error ? { ok: false, error: error.message } : { ok: true };
+          } catch (x) { return { ok: false, error: String(x && x.message || x) }; }
+        },
+        // Called after sign-in. Safe to call any number of times: the server refuses replays and expired tokens.
+        claim() {
+          if (claiming) return claiming;
+          claiming = (async () => {
+            const s = rd(K); if (!s || !s.token) return { ok: false, none: true };
+            await new Promise((r) => setTimeout(r, 0));
+            try {
+              const { data, error } = await sb.rpc('cfi_anon_claim', { p_id: s.id, p_token: s.token });
+              if (error) return { ok: false, error: error.message, retry: true };
+              if (data && data.ok) { rm(K); return { ok: true, resultId: data.result_id, already: !!data.already_claimed }; }
+              const code = data && data.error;
+              if (code === 'invalid_token' || code === 'expired') { rm(K); return { ok: false, error: code }; }
+              return { ok: false, error: code || 'failed', retry: true };
+            } catch (e) { return { ok: false, error: String(e && e.message || e), retry: true }; }
+            finally { claiming = null; }
+          })();
+          return claiming;
+        },
+      };
+    })();
     const upsertLessonProgress = async (id, lid, p) => await sb.from('lesson_progress').upsert({user_id:id, lesson_id:lid, progress:p, completed:p===100},{onConflict:'user_id,lesson_id'});
     const loadLessonProgress = async (id) => {
       const {data} = await sb.from('lesson_progress').select('lesson_id,progress').eq('user_id',id);
@@ -4513,7 +4590,43 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     //  Fragmentation is a separate derived measure (cfiFragmentation), shown on its own card.
     //  Until there are enough responses for real norms, only raw 0-100 scores are shown.
     // ═══════════════════════════════════════════════════════════════════
-    function CFIResults({ cfiResult, setView, user, setShowAuth, onRetake, saveState, shareResultId, cfiHistory }) {
+    // Optional "save my results" card for visitors without an account. Passwordless: a secure sign-in link is emailed.
+    // Nothing here is required to read the results, and the email is not tied to the assessment until it is verified.
+    function CFISaveCard({ ensureStored }) {
+      const [email, setEmail] = useState('');
+      const [phase, setPhase] = useState('idle'); // idle | sending | sent | error
+      const [msg, setMsg] = useState('');
+      const submit = async (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (phase === 'sending') return;
+        setPhase('sending'); setMsg('');
+        const st = await ensureStored();
+        if (!st || !st.ok) { setPhase('error'); setMsg('We could not store your result just now. Your results above are still here to read. Please try again in a moment.'); return; }
+        const out = await nfAnon.sendLink(email);
+        if (!out.ok) { setPhase('error'); setMsg(out.error === 'invalid_email' ? 'Please enter a valid email address.' : 'We could not send the link. Please check the address and try again.'); return; }
+        nfEvent('save_results_link_sent', {});
+        setPhase('sent');
+      };
+      const inputStyle = { width: '100%', boxSizing: 'border-box', fontSize: 16, minHeight: 48, padding: '12px 16px', borderRadius: 12, border: `1px solid ${CP.borderStrong}`, background: '#FFFFFF', color: CP.ink };
+      const btnStyle = { ...syne, fontSize: 13.5, fontWeight: 700, padding: '14px 24px', borderRadius: 999, cursor: phase === 'sending' ? 'wait' : 'pointer', minHeight: 48, background: CP.gold, color: '#1A1204', border: `1px solid ${CP.gold}`, opacity: phase === 'sending' ? 0.7 : 1 };
+      return React.createElement("div", { className: "nf-cp-noprint", style: { padding: '28px 24px', marginBottom: 24, textAlign: 'center', background: CP.goldTint, border: `1px solid ${CP.borderStrong}`, borderRadius: 18 } },
+        React.createElement("div", { style: { ...syne, fontSize: 18, fontWeight: 800, color: CP.ink, marginBottom: 8 } }, 'Your cognitive profile is ready.'),
+        phase === 'sent'
+          ? React.createElement("div", { role: 'status', style: { fontSize: 14, color: CP.text, lineHeight: 1.7, maxWidth: 460, margin: '0 auto' } },
+              'Check your inbox. We sent a secure link to ', React.createElement("strong", null, email.trim()), '. Open it on this device to confirm your email and save your results. Your results above stay available meanwhile.',
+              React.createElement("div", { style: { marginTop: 14 } }, React.createElement("button", { type: 'button', onClick: () => { setPhase('idle'); setMsg(''); }, style: { background: 'none', border: 'none', color: CP.goldDeep, textDecoration: 'underline', cursor: 'pointer', fontSize: 14 } }, 'Use a different email')))
+          : React.createElement(React.Fragment, null,
+              React.createElement("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.7, maxWidth: 460, margin: '0 auto 18px' } }, 'You can explore your results without creating an account. Would you like to save your cognitive profile so you can return to it, review your assessment history and track your progress?'),
+              React.createElement("form", { onSubmit: submit, style: { maxWidth: 400, margin: '0 auto' } },
+                React.createElement("label", { htmlFor: 'nf-save-email', style: { display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 700, color: CP.ink, marginBottom: 6 } }, 'Enter your email address'),
+                React.createElement("input", { id: 'nf-save-email', type: 'email', inputMode: 'email', autoComplete: 'email', required: true, value: email, onChange: (e) => setEmail(e.target.value), placeholder: 'you@example.com', style: inputStyle }),
+                React.createElement("div", { style: { marginTop: 12 } }, React.createElement("button", { type: 'submit', disabled: phase === 'sending', style: btnStyle }, phase === 'sending' ? 'Sending…' : 'Save my results'))),
+              msg && React.createElement("div", { role: 'alert', style: { marginTop: 12, fontSize: 13, color: '#991B1B' } }, msg),
+              React.createElement("div", { style: { fontSize: 12.5, color: CP.muted, lineHeight: 1.7, maxWidth: 440, margin: '16px auto 0' } }, 'No password required. We will send you a secure verification link to confirm your email address. Not now? You can leave without saving: your results stay on this device for up to 30 days. Your anonymous answers are stored without your name or email. ',
+                React.createElement("a", { href: '/privacy.html', style: { color: CP.goldDeep } }, 'How we handle this'))));
+    }
+
+    function CFIResults({ cfiResult, setView, user, setShowAuth, onRetake, saveState, shareResultId, cfiHistory, anonSave }) {
       const scores = cfiResult.scores;
       const lowestMode = CFI_MODES[cfiResult.lowest];
       const topLesson = LESSONS.find(l => l.id === cfiResult.lessonId) || LESSONS[0];
@@ -4734,7 +4847,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             ),
 
             // ── Save / account ──
-            React.createElement("div", { className: "nf-cp-noprint", style: { padding: '28px 24px', marginBottom: 24, textAlign: 'center' } },
+            !user && anonSave && React.createElement(CFISaveCard, { ensureStored: anonSave.ensureStored }),
+            user && React.createElement("div", { className: "nf-cp-noprint", style: { padding: '28px 24px', marginBottom: 24, textAlign: 'center' } },
               React.createElement("div", { style: { ...syne, fontSize: 14, fontWeight: 800, color: CP.ink, marginBottom: 8 } },
                 !user ? 'Save your results and track your growth'
                   : saveState === 'saving' ? 'Saving your results…'
@@ -4787,6 +4901,9 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const [saveFailed, setSaveFailed] = useState(false);
       const [saveErrorMsg, setSaveErrorMsg] = useState('');
       const [scoreError, setScoreError] = useState('');
+      // Anonymous visitors: 'idle' | 'stored' | 'unsaved'. anonCid is one id per attempt so a double click never stores two copies.
+      const [anonStatus, setAnonStatus] = useState('idle');
+      const anonCid = useRef(null);
       // Optional, unticked by default: the person's opt-in for research use of their answers (stored linked to the account, not anonymous).
       const [consentResearch, setConsentResearch] = useState(false);
       // saveState drives the "Your progress is saved" message so it reflects
@@ -4822,7 +4939,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       // If the session ends mid-assessment (sign out, expired token), drop back to the
       // intro and clear in-memory answers so nothing carries over to the next person.
       useEffect(() => {
-        if (!user && (started || justAuthed)) {
+        if (!user && (started || justAuthed) && nfAnon.orgRequiresAuth()) {
           setStarted(false); setJustAuthed(false); setStep(0); setAnswers({});
           setDraftId(null); setShowResult(false); setSaveState('idle');
         }
@@ -4849,6 +4966,39 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         return () => { cancelled = true; };
         // eslint-disable-next-line
       }, [user]);
+
+      // Anonymous visitors: resume an unfinished attempt kept on this device.
+      useEffect(() => {
+        if (user || started || showResult) return;
+        const d = nfAnon.readDraft();
+        if (!d || !d.answers || Object.keys(d.answers).length === 0) return;
+        const idx = CFI_ITEMS.findIndex(it => !(it.id in d.answers));
+        if (idx === -1) return;
+        setAnswers(d.answers); anonCid.current = d.cid || null; setStep(idx); setStarted(true);
+        // eslint-disable-next-line
+      }, []);
+      // Anonymous visitors: reopen the result saved on this device (survives closing the browser).
+      useEffect(() => {
+        if (user || cfiResult || started) return;
+        let off = false;
+        nfAnon.load().then(row => {
+          if (off || !row) return;
+          const r = cfiResultFromRow(row);
+          if (!r) return;
+          setCfiResult(r); setShowResult(true); setAnonStatus('stored');
+        });
+        return () => { off = true; };
+        // eslint-disable-next-line
+      }, []);
+      // Used by the Save card: makes sure this attempt is stored on the server before the sign-in link is sent.
+      const ensureStored = async () => {
+        if (anonStatus === 'stored') return { ok: true };
+        if (!cfiResult || Object.keys(answers).length !== CFI_ITEMS.length) return { ok: false, error: 'nothing_to_store' };
+        if (!anonCid.current) anonCid.current = nfAnon.newId();
+        const r = await nfAnon.submitAndStore(cfiResult, answers, anonCid.current);
+        setAnonStatus(r.ok ? 'stored' : 'unsaved');
+        return r;
+      };
 
       // ── Accessible response scale: each option carries a short, concrete subtitle so the label isn't the
       // only cue (helps with ambiguity that trips up literal/ADHD/autistic readers), and equal visual weight
@@ -4939,8 +5089,14 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             }
           });
         } else {
+          // Anonymous: the result is already on screen. Store it server-side in the background; never block or gate the results.
           setSaveState('idle');
-          setSaveErrorMsg('not signed in: result was never sent to the database');
+          if (!anonCid.current) anonCid.current = nfAnon.newId();
+          nfAnon.submitAndStore(result, finalAnswers, anonCid.current).then(r => {
+            setAnonStatus(r.ok ? 'stored' : 'unsaved');
+            if (!r.ok) console.warn('[CFI ANON] result shown but not stored yet:', r.error);
+            else nfEvent('cfi_completed', { retest: false, anonymous: true });
+          });
         }
       };
 
@@ -4962,11 +5118,15 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         if (user && !isLastQuestion) {
           saveCFIProgress(user.id, newAnswers, draftId, consentResearch).then(id => { if (id && id !== draftId) setDraftId(id); });
         }
+        if (!user) {
+          if (!anonCid.current) anonCid.current = nfAnon.newId();
+          if (!isLastQuestion) nfAnon.writeDraft(newAnswers, anonCid.current);
+        }
         if (isLastQuestion) { finalize(newAnswers); }
         else { setStep(s => s+1); }
       };
 
-      const handleRetake = () => { setStarted(false); setStep(0); setAnswers({}); setShowResult(false); setDraftId(null); setSaveState('idle'); setSaveErrorMsg(''); setScoreError(''); };
+      const handleRetake = () => { anonCid.current = null; setAnonStatus('idle'); nfAnon.clearDraft(); setStarted(false); setStep(0); setAnswers({}); setShowResult(false); setDraftId(null); setSaveState('idle'); setSaveErrorMsg(''); setScoreError(''); };
 
       // ── Results screen ──
       if (showResult && cfiResult) {
@@ -4983,7 +5143,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                 });
               }, style: { marginLeft:12, background:'none', border:'1px solid #991B1B', borderRadius:8, color:'#991B1B', padding:'4px 12px', cursor:'pointer', fontSize:13, fontWeight:700 }}, 'Retry')
             ),
-            React.createElement(CFIResults, { cfiResult, setView, user, setShowAuth, onRetake: handleRetake, saveState, cfiHistory, shareResultId: savedResultId || (cfiHistory && cfiHistory.length ? cfiHistory[cfiHistory.length - 1].id : null) })
+            React.createElement(CFIResults, { cfiResult, setView, user, setShowAuth, onRetake: handleRetake, saveState, cfiHistory, anonSave: { ensureStored }, shareResultId: savedResultId || (cfiHistory && cfiHistory.length ? cfiHistory[cfiHistory.length - 1].id : null) })
           )
         );
       }
@@ -5075,12 +5235,12 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                   )
                 ))
               ),
-              React.createElement("label", {style: { display:'flex', alignItems:'flex-start', gap:12, textAlign:'left', maxWidth:560, margin:'0 auto 28px', fontSize:16, color:AC.text, lineHeight:1.6, cursor:'pointer' }},
+              user && React.createElement("label", {style: { display:'flex', alignItems:'flex-start', gap:12, textAlign:'left', maxWidth:560, margin:'0 auto 28px', fontSize:16, color:AC.text, lineHeight:1.6, cursor:'pointer' }},
                 React.createElement("input", {type:'checkbox', checked: consentResearch, onChange: e => setConsentResearch(e.target.checked), style: { width:24, height:24, marginTop:2, flexShrink:0, accentColor:AC.goldDark }}),
                 React.createElement("span", null, 'Optional: you may use my answers for research on how the CFI works. My answers stay linked to my account, and any research use would need the approval process of the institution running the study. I can leave this unticked and still take the CFI.')
               ),
               React.createElement("button", {className: "nf-a11y-btn", onClick: ()=> {
-                if (user) {
+                if (user || !nfAnon.orgRequiresAuth()) {
                   setStarted(true);
                 } else {
                   setShowGate(true);
@@ -5090,7 +5250,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                 background:AC.goldDark, color:'#FFFFFF', border:'none', borderRadius:16, cursor:'pointer',
                 boxShadow:'0 2px 8px rgba(138,109,47,0.35)',
               }}, 'Take the CFI →'),
-              React.createElement("div", {style: { ...mono, fontSize:12, color:AC.muted, marginTop:14 }}, 'Free account required. Your results are saved automatically.')
+              React.createElement("div", {style: { ...mono, fontSize:12, color:AC.muted, marginTop:14 }}, (user ? 'Your results are saved to your account automatically.' : 'No account or email needed. You will see your full results as soon as you finish.'))
             )
           )
         );
@@ -6038,7 +6198,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
               'Team data: team membership and role, whether you have completed each step, and test results linked to a team (shown to team owners only as aggregates).',
               'Payment Information: Transaction records processed through Paystack. Full card details are not stored on our systems.',
               'Usage Data: IP address, browser type, device type, pages visited, and session data collected automatically.',
-            ]})), React.createElement(Section, {num: "03", title: "How we use your information"}, React.createElement(UL, {items: [
+            ]})), React.createElement(Section, {num: "02A", title: "Anonymous CFI assessments and saving your results"}, React.createElement(P, null, 'You can take the CFI and read your full results without creating an account or giving an email address.'), React.createElement(P, null, 'When you finish, we store your answers, your five scores, response-quality flags, the instrument version and the completion time, linked to a random assessment reference. We do not store your name or email address with it. To limit abuse we also keep a one-way (hashed) form of your network address with the record; it cannot be turned back into your address.'), React.createElement(P, null, 'Your browser keeps that reference and a secret key so you can reopen your results on the same device for up to 30 days. Clearing your browser data removes that access.'), React.createElement(P, null, 'Saving is optional. If you enter your email address we send a one-time sign-in link, with no password. We link the assessment to an account only after you open the link and your email address is verified. Until then, an email address you typed is not treated as proof that you own the assessment.'), React.createElement(P, null, 'Authorised NeuralFusion administrators can view anonymous assessments (answers and scores, without any identity) and, for registered accounts, the verified email address and assessment history. Team owners continue to see only aggregate team results, and joining a team still requires an account.'), React.createElement(P, null, 'Retention: an anonymous assessment that is never saved to an account is deleted after 12 months. Once saved to an account, it is kept until you ask us to delete that account.'), React.createElement(P, null, 'Deletion: to delete your account and the assessments saved in it, email us using the contact details in this policy. An unsaved anonymous assessment is not linked to your name or email, so we usually cannot identify yours to delete earlier; it is removed automatically after 12 months.')), React.createElement(Section, {num: "03", title: "How we use your information"}, React.createElement(UL, {items: [
               'To create and manage your account and provide access to the platform.',
               'To deliver the lessons and track your progress.',
               'To create your result and give you personalised insights from the CFI.',
@@ -6234,6 +6394,124 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     // ═══════════════════════════════════════════════════════════════════
     //  ADMIN PORTAL: Full Platform Management
     // ═══════════════════════════════════════════════════════════════════
+    // ── ADMIN: all CFI assessments (anonymous + registered) ───────────────────────────────
+    // Data comes from the server function admin_cfi_overview, which refuses anyone who is not profiles.is_admin.
+    function AdminAssessmentsPanel() {
+      const E = React.createElement;
+      const P = { text: '#111827', muted: '#4B5563', border: '#D1D5DB', gold: '#E8B931', navy: '#0A2A6B', tint: '#FFF6DB', alt: '#F9FAFB', err: '#B91C1C', font: "'Atkinson Hyperlegible', 'Inter', -apple-system, sans-serif" };
+      const [rows, setRows] = useState([]);
+      const [progress, setProgress] = useState({});
+      const [loading, setLoading] = useState(true);
+      const [err, setErr] = useState('');
+      const [view, setView] = useState('all');           // all | anonymous | registered | participants
+      const [verified, setVerified] = useState('any');   // any | verified | unverified
+      const [version, setVersion] = useState('any');
+      const [from, setFrom] = useState(''); const [to, setTo] = useState('');
+      const [dim, setDim] = useState('any'); const [lo, setLo] = useState(''); const [hi, setHi] = useState('');
+      const [open, setOpen] = useState(null);
+
+      useEffect(() => {
+        let off = false;
+        (async () => {
+          const { data, error } = await sb.rpc('admin_cfi_overview', { p_limit: 5000 });
+          if (off) return;
+          if (error) { setErr('Could not load assessments: ' + error.message); setLoading(false); return; }
+          setRows(Array.isArray(data) ? data : []);
+          setLoading(false);
+          // Training progress (best effort: shown as a dash if the table is not readable)
+          try {
+            const lp = await sb.from('lesson_progress').select('user_id,progress');
+            if (!off && !lp.error && lp.data) { const m = {}; lp.data.forEach(r => { if (r.progress === 100) m[r.user_id] = (m[r.user_id] || 0) + 1; }); setProgress(m); }
+          } catch (_) {}
+        })();
+        return () => { off = true; };
+      }, []);
+
+      const scoresOf = (r) => ({ A: r.analytical, I: r.intuitive, S: r.associative, R: r.reflective, C: r.coordination });
+      const fragOf = (r) => { try { return cfiFragmentation(scoresOf(r)); } catch (_) { return null; } };
+      const dimVal = (r, d) => d === 'F' ? fragOf(r) : scoresOf(r)[d];
+      const regOf = (r) => r.user_id ? 'Registered' : 'Anonymous';
+      const short = (id) => id ? String(id).slice(0, 8) : '';
+      const day = (t) => t ? new Date(t).toISOString().slice(0, 10) : '';
+      const versions = Array.from(new Set(rows.map(r => r.instrument_version).filter(Boolean)));
+
+      const filtered = rows.filter(r => {
+        if (view === 'anonymous' && r.source !== 'anonymous') return false;
+        if (view === 'registered' && !r.user_id) return false;
+        if (verified === 'verified' && !(r.user_id && r.email_verified)) return false;
+        if (verified === 'unverified' && !(r.user_id && !r.email_verified)) return false;
+        if (version !== 'any' && r.instrument_version !== version) return false;
+        const d = day(r.completed_at);
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        if (dim !== 'any') { const v = dimVal(r, dim); if (lo !== '' && v < Number(lo)) return false; if (hi !== '' && v > Number(hi)) return false; }
+        return true;
+      });
+
+      // Participants: one line per registered user, with Clarity Delta (change in Coordination, as defined in the CFI results).
+      const people = (() => {
+        const m = {};
+        filtered.filter(r => r.user_id).forEach(r => { (m[r.user_id] = m[r.user_id] || []).push(r); });
+        return Object.keys(m).map(uid => {
+          const a = m[uid].slice().sort((x, y) => new Date(x.completed_at) - new Date(y.completed_at));
+          const first = a[0], last = a[a.length - 1];
+          return { uid, email: last.email, verified: last.email_verified, n: a.length, dates: a.map(x => day(x.completed_at)), first, last, delta: a.length > 1 ? last.coordination - first.coordination : null, lessons: progress[uid] };
+        }).sort((x, y) => new Date(y.last.completed_at) - new Date(x.last.completed_at));
+      })();
+
+      const csvCell = (v) => { v = v == null ? '' : String(v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };  // blocks spreadsheet formula injection
+      const exportCsv = () => {
+        const head = ['assessment_id', 'completed', 'version', 'status', 'analytical', 'intuitive', 'associative', 'reflective', 'coordination', 'fragmentation', 'registration', 'email_verified', 'user_id', 'claimed_anonymous'];
+        const lines = [head.join(',')].concat(filtered.map(r => [r.id, r.completed_at, r.instrument_version, r.status, r.analytical, r.intuitive, r.associative, r.reflective, r.coordination, fragOf(r), regOf(r), r.user_id ? !!r.email_verified : '', r.user_id || '', r.source === 'anonymous' ? !!r.claimed : ''].map(csvCell).map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')));
+        const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = url; a.download = 'cfi-assessments-' + day(new Date()) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      };
+
+      const inp = { fontFamily: P.font, fontSize: 14, padding: '8px 10px', border: '1px solid ' + P.border, borderRadius: 8, background: '#fff', color: P.text, minHeight: 40 };
+      const pillBtn = (id, label) => E('button', { key: id, onClick: () => setView(id), style: { fontFamily: P.font, fontSize: 14, fontWeight: 700, padding: '8px 14px', minHeight: 40, borderRadius: 999, cursor: 'pointer', border: '1px solid ' + (view === id ? P.gold : P.border), background: view === id ? P.tint : '#fff', color: P.navy } }, label);
+      const th = { textAlign: 'left', padding: '10px 12px', fontSize: 12, letterSpacing: '0.04em', color: P.muted, borderBottom: '1px solid ' + P.border, whiteSpace: 'nowrap' };
+      const td = { padding: '10px 12px', fontSize: 13.5, color: P.text, borderBottom: '1px solid ' + P.border, whiteSpace: 'nowrap' };
+
+      if (loading) return E('div', { style: { padding: 40, textAlign: 'center', fontFamily: P.font, color: P.muted } }, 'Loading assessments…');
+      if (err) return E('div', { role: 'alert', style: { padding: 24, fontFamily: P.font, color: P.err } }, err);
+
+      const anonCount = rows.filter(r => r.source === 'anonymous').length, claimedCount = rows.filter(r => r.source === 'anonymous' && r.claimed).length;
+      return E('div', { style: { fontFamily: P.font } },
+        E('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 } }, pillBtn('all', 'All assessments'), pillBtn('anonymous', 'Anonymous'), pillBtn('registered', 'Registered'), pillBtn('participants', 'Participants')),
+        E('div', { style: { fontSize: 13.5, color: P.muted, marginBottom: 14 } }, rows.length + ' completed assessments · ' + anonCount + ' started anonymously (' + claimedCount + ' later claimed by a verified account)'),
+        E('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 } },
+          E('select', { 'aria-label': 'Account status', value: verified, onChange: e => setVerified(e.target.value), style: inp }, E('option', { value: 'any' }, 'Any account status'), E('option', { value: 'verified' }, 'Verified accounts'), E('option', { value: 'unverified' }, 'Unverified accounts')),
+          E('select', { 'aria-label': 'Instrument version', value: version, onChange: e => setVersion(e.target.value), style: inp }, E('option', { value: 'any' }, 'All versions'), versions.map(v => E('option', { key: v, value: v }, v))),
+          E('input', { type: 'date', 'aria-label': 'From date', value: from, onChange: e => setFrom(e.target.value), style: inp }),
+          E('input', { type: 'date', 'aria-label': 'To date', value: to, onChange: e => setTo(e.target.value), style: inp }),
+          E('select', { 'aria-label': 'Score dimension', value: dim, onChange: e => setDim(e.target.value), style: inp }, E('option', { value: 'any' }, 'Score range: off'), [['A', 'Analytical'], ['I', 'Intuitive'], ['S', 'Associative'], ['R', 'Reflective'], ['C', 'Coordination'], ['F', 'Fragmentation']].map(x => E('option', { key: x[0], value: x[0] }, x[1]))),
+          dim !== 'any' && E('input', { type: 'number', min: 0, max: 100, placeholder: 'min', 'aria-label': 'Minimum score', value: lo, onChange: e => setLo(e.target.value), style: Object.assign({}, inp, { width: 80 }) }),
+          dim !== 'any' && E('input', { type: 'number', min: 0, max: 100, placeholder: 'max', 'aria-label': 'Maximum score', value: hi, onChange: e => setHi(e.target.value), style: Object.assign({}, inp, { width: 80 }) }),
+          E('button', { onClick: exportCsv, style: { fontFamily: P.font, fontSize: 14, fontWeight: 700, padding: '8px 16px', minHeight: 40, borderRadius: 999, cursor: 'pointer', border: '1px solid ' + P.gold, background: P.gold, color: '#1A1204' } }, 'Export CSV'),
+          E('span', { style: { fontSize: 13.5, color: P.muted } }, (view === 'participants' ? people.length + ' participants' : filtered.length + ' shown'))),
+        view === 'participants'
+          ? E('div', { style: { overflowX: 'auto', border: '1px solid ' + P.border, borderRadius: 12 } }, E('table', { style: { borderCollapse: 'collapse', width: '100%', minWidth: 900 } },
+              E('thead', null, E('tr', null, ['VERIFIED EMAIL', 'ACCOUNT REF', 'ASSESSMENTS', 'COMPLETION DATES', 'FIRST → LATEST A/I/S/R/C', 'CLARITY DELTA', 'LESSONS DONE'].map(h => E('th', { key: h, style: th }, h)))),
+              E('tbody', null, people.length === 0 && E('tr', null, E('td', { colSpan: 7, style: Object.assign({}, td, { textAlign: 'center', color: P.muted }) }, 'No registered participants for this filter.')),
+                people.map(p => E('tr', { key: p.uid },
+                  E('td', { style: td }, (p.email || '(none)') + (p.verified ? '' : ' (unverified)')), E('td', { style: td }, short(p.uid)), E('td', { style: td }, p.n),
+                  E('td', { style: Object.assign({}, td, { whiteSpace: 'normal' }) }, p.dates.join(', ')),
+                  E('td', { style: td }, [p.first, p.last].map(r => [r.analytical, r.intuitive, r.associative, r.reflective, r.coordination].join('/')).join(' → ')),
+                  E('td', { style: td }, p.delta == null ? '—' : (p.delta > 0 ? '+' : '') + p.delta), E('td', { style: td }, p.lessons == null ? '—' : p.lessons))))))
+          : E('div', { style: { overflowX: 'auto', border: '1px solid ' + P.border, borderRadius: 12, maxHeight: 640, overflowY: 'auto' } }, E('table', { style: { borderCollapse: 'collapse', width: '100%', minWidth: 1080 } },
+              E('thead', null, E('tr', null, ['ASSESSMENT', 'COMPLETED', 'VERSION', 'STATUS', 'A', 'I', 'S', 'R', 'C', 'FRAG', 'REGISTRATION', 'EMAIL VERIFIED', 'USER', 'CLAIMED'].map(h => E('th', { key: h, style: th }, h)))),
+              E('tbody', null, filtered.length === 0 && E('tr', null, E('td', { colSpan: 14, style: Object.assign({}, td, { textAlign: 'center', color: P.muted }) }, 'No assessments match these filters.')),
+                filtered.map(r => [
+                  E('tr', { key: r.id, onClick: () => setOpen(open === r.id ? null : r.id), style: { cursor: 'pointer', background: open === r.id ? P.tint : 'transparent' } },
+                    E('td', { style: td }, short(r.id)), E('td', { style: td }, day(r.completed_at)), E('td', { style: td }, r.instrument_version), E('td', { style: td }, r.status),
+                    E('td', { style: td }, r.analytical), E('td', { style: td }, r.intuitive), E('td', { style: td }, r.associative), E('td', { style: td }, r.reflective), E('td', { style: td }, r.coordination), E('td', { style: td }, fragOf(r)),
+                    E('td', { style: td }, regOf(r)), E('td', { style: td }, r.user_id ? (r.email_verified ? 'Yes' : 'No') : '—'), E('td', { style: td }, r.user_id ? short(r.user_id) : '—'), E('td', { style: td }, r.source === 'anonymous' ? (r.claimed ? 'Yes' : 'No') : '—')),
+                  open === r.id && E('tr', { key: r.id + '-d' }, E('td', { colSpan: 14, style: Object.assign({}, td, { whiteSpace: 'normal', background: P.alt }) },
+                    'Full ID: ' + r.id + ' · Source: ' + r.source + (r.user_id ? ' · User: ' + r.user_id + (r.email ? ' · ' + r.email : '') : '') + (r.assessment_number ? ' · Attempt #' + r.assessment_number : '') + ' · Response-quality flags: ' + (r.flags ? JSON.stringify(r.flags) : 'none')))
+                ])))));
+    }
+
     function AdminView({ user, setView, onPriceChange }) {
       // ── Light "CFI assessment" look ───────────────────────────────────
       // Same tokens as the CFI assessment (white surfaces, gold accents, Atkinson Hyperlegible).
@@ -6374,6 +6652,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         { id:'overview',   label:'Overview',    icon:'◈' },
         { id:'users',      label:'Users',        icon:'◱' },
         { id:'cfi',        label:'CFI Results',  icon:'◎' },
+        { id:'assessments', label:'All Assessments', icon:'◈' },
         { id:'pro',        label:'Pro Subs',     icon:'★' },
         { id:'organisations', label:'Teams', icon:'⬡' },
         { id:'leads', label:'Leads', icon:'\u2709' },
@@ -6550,7 +6829,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                                 }}, 'Delete')))
                           );
                         }))))
-                ), tab === 'pro' && (
+                ), tab === 'assessments' && React.createElement(AdminAssessmentsPanel, null), tab === 'pro' && (
                   React.createElement("div", null, React.createElement("div", {style: { display:'flex', gap:16, marginBottom:24, flexWrap:'wrap' }}, React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'PRO subscribers'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:AC.goldDark, overflowWrap:'break-word', minWidth:0}}, proUsers.length)), React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'Conversion rate'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:C.cyan, overflowWrap:'break-word', minWidth:0}}, users.length ? Math.round(proUsers.length/users.length*100) : 0, '%')), React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'EST. REVENUE'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:AC.success, overflowWrap:'break-word', minWidth:0}}, `₦${((proUsers.length * proPrice / 100)).toLocaleString()}`))), React.createElement("div", {className: "card", style: { overflow:'hidden' }}, React.createElement("div", {style: { display:'grid', gridTemplateColumns:'1fr 1.5fr 100px 120px', gap:16, padding:'14px 20px', borderBottom:`1px solid ${C.border}`, background:C.deep }}, ['NAME','EMAIL','STATUS','ACTION'].map(h => (
                           React.createElement("div", {key: h, style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted }}, h)
                         ))), React.createElement("div", {style: { maxHeight:480, overflowY:'auto' }}, proUsers.length === 0 && (
@@ -6902,6 +7181,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
 
       const [isPro, setIsPro] = useState(false);
       const [cfiResult, setCfiResult] = useState(null);
+      const [claimNotice, setClaimNotice] = useState(null);   // result of moving an anonymous assessment into the account
+      useEffect(() => { if (!claimNotice) return undefined; const t = setTimeout(() => setClaimNotice(null), 12000); return () => clearTimeout(t); }, [claimNotice]);
       const [cfiHistory, setCfiHistory] = useState([]);   // full CFI attempt history, oldest→newest, for change
       const [lessonProgress, setLessonProgress] = useState({});
       // Display defaults only. The authoritative price is platform_settings on
@@ -6952,7 +7233,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             // Upsert profile on first confirmed sign-in (covers email confirmation flow)
             const u = session.user;
             const name = u.user_metadata?.full_name || '';
-            sb.from('profiles').upsert({ id: u.id, full_name: name, is_pro: false }, { onConflict: 'id' }).then(()=>{});
+            sb.from('profiles').upsert({ id: u.id, full_name: name, is_pro: false }, { onConflict: 'id', ignoreDuplicates: true }).then(()=>{});
           }
           const u = session?.user || null;
           setSession(session || null);
@@ -6971,6 +7252,10 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const loadUser = async (u) => {
         setAuthLoading(true);
         try {
+          // Anonymous-first CFI: if this device holds an unclaimed anonymous assessment, move it into this verified
+          // account first (server-side, single use), so it is part of the history loaded just below.
+          let claimed = null;
+          try { claimed = await nfAnon.claim(); } catch (_) {}
           const [prof, lp] = await Promise.all([getProfile(u.id), loadLessonProgress(u.id)]);
           if (prof) {
             setProfile(prof);
@@ -6990,6 +7275,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             // Rebuild the latest result from exactly what was saved, so every reload shows the same result.
             setCfiResult(cfiResultFromRow(cfiRows[0]));
           }
+          if (claimed && claimed.ok) { setClaimNotice({ ok: true }); setView('analytics'); }
+          else if (claimed && (claimed.error === 'expired' || claimed.error === 'invalid_token')) setClaimNotice({ ok: false });
         } catch(e){ console.error('[LOAD USER ERROR]', e); }
         setAuthLoading(false);
       };
@@ -7031,7 +7318,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const viewProps = { refreshCfiHistory, authLoading, setView, user, session, paystackKey, setShowAuth, openAuth, isPro, setIsPro, cfiResult, setCfiResult, cfiHistory, lessonProgress, setLessonProgress, proPrice };
 
       return (
-        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='record'      && React.createElement(ThinkingRecordView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='pressure'    && React.createElement(PressureModeView, viewProps), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView, onPriceChange: setProPrice})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
+        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), claimNotice && React.createElement("div", {role:'status', style:{position:'fixed', top:72, left:12, right:12, maxWidth:560, margin:'0 auto', zIndex:950, padding:'14px 44px 14px 18px', borderRadius:14, background: claimNotice.ok ? '#0A2A6B' : '#FFF6DB', color: claimNotice.ok ? '#FFFFFF' : '#111827', border:'1px solid #E8B931', fontSize:14, lineHeight:1.6, boxShadow:'0 6px 24px rgba(0,0,0,0.25)'}}, claimNotice.ok ? 'Your email is verified and your CFI results are saved to your account. Welcome to your dashboard.' : 'We could not add your earlier anonymous result to your account because its save window has ended. You can retake the CFI any time.', React.createElement("button", {onClick:()=>setClaimNotice(null), 'aria-label':'Dismiss', style:{position:'absolute', top:8, right:10, background:'none', border:'none', color:'inherit', fontSize:20, cursor:'pointer'}}, '\u00d7')), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='record'      && React.createElement(ThinkingRecordView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='pressure'    && React.createElement(PressureModeView, viewProps), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView, onPriceChange: setProPrice})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
       );
     }
 
