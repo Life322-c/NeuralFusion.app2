@@ -4049,7 +4049,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     // ═══════════════════════════════════════════════════════════════════
     //  RESULTS (CFI-2.0): four mode bars plus Coordination.
     //  No bands, no total score, no type or dominant-mode label, no "high/low" wording.
-    //  Fragmentation is a separate derived measure (cfiFragmentation), shown on its own card.
+    //  Fragmentation is still calculated and saved, but is not shown on this screen.
     //  Until there are enough responses for real norms, only raw 0-100 scores are shown.
     // ═══════════════════════════════════════════════════════════════════
     // Optional "save my results" card for visitors without an account. Passwordless: a secure sign-in link is emailed.
@@ -4063,51 +4063,42 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         if (phase === 'sending') return;
         setPhase('sending'); setMsg('');
         const st = await ensureStored();
-        if (!st || !st.ok) { setPhase('error'); setMsg('We could not store your result just now. Your results above are still here to read. Please try again in a moment.'); return; }
+        if (!st || !st.ok) { setPhase('error'); setMsg('We could not store your result just now. Your results are still here. Please try again in a moment.'); return; }
         const out = await nfAnon.sendLink(email);
         if (!out.ok) { setPhase('error'); setMsg(out.error === 'invalid_email' ? 'Please enter a valid email address.' : 'We could not send the link. Please check the address and try again.'); return; }
         nfEvent('save_results_link_sent', {});
         setPhase('sent');
       };
       const inputStyle = { width: '100%', boxSizing: 'border-box', fontSize: 16, minHeight: 48, padding: '12px 16px', borderRadius: 12, border: `1px solid ${CP.borderStrong}`, background: '#FFFFFF', color: CP.ink };
-      const btnStyle = { ...syne, fontSize: 13.5, fontWeight: 700, padding: '14px 24px', borderRadius: 999, cursor: phase === 'sending' ? 'wait' : 'pointer', minHeight: 48, background: CP.gold, color: '#1A1204', border: `1px solid ${CP.gold}`, opacity: phase === 'sending' ? 0.7 : 1 };
-      return React.createElement("div", { className: "nf-cp-noprint", style: { padding: '28px 24px', marginBottom: 24, textAlign: 'center', background: CP.goldTint, border: `1px solid ${CP.borderStrong}`, borderRadius: 18 } },
-        React.createElement("div", { style: { ...syne, fontSize: 18, fontWeight: 800, color: CP.ink, marginBottom: 8 } }, 'Your cognitive profile is ready.'),
+      const btnStyle = { ...syne, fontSize: 13.5, fontWeight: 700, padding: '14px 24px', borderRadius: 999, cursor: phase === 'sending' ? 'wait' : 'pointer', minHeight: 48, width: '100%', background: CP.ink, color: '#FFFFFF', border: `1px solid ${CP.ink}`, opacity: phase === 'sending' ? 0.7 : 1 };
+      return React.createElement("div", { className: "nf-cp-noprint" },
+        React.createElement("div", { style: { ...syne, fontSize: 17, fontWeight: 800, color: CP.ink, marginBottom: 6 } }, 'Save your results'),
         phase === 'sent'
-          ? React.createElement("div", { role: 'status', style: { fontSize: 14, color: CP.text, lineHeight: 1.7, maxWidth: 460, margin: '0 auto' } },
-              'Check your inbox. We sent a secure link to ', React.createElement("strong", null, email.trim()), '. Open it on this device to confirm your email and save your results. Your results above stay available meanwhile.',
-              React.createElement("div", { style: { marginTop: 14 } }, React.createElement("button", { type: 'button', onClick: () => { setPhase('idle'); setMsg(''); }, style: { background: 'none', border: 'none', color: CP.goldDeep, textDecoration: 'underline', cursor: 'pointer', fontSize: 14 } }, 'Use a different email')))
+          ? React.createElement("div", { role: 'status', style: { fontSize: 14, color: CP.text, lineHeight: 1.7 } },
+              'Check your inbox. We sent a secure link to ', React.createElement("strong", null, email.trim()), '. Open it on this device to save your results.',
+              React.createElement("div", { style: { marginTop: 10 } }, React.createElement("button", { type: 'button', onClick: () => { setPhase('idle'); setMsg(''); }, style: { background: 'none', border: 'none', padding: 0, color: CP.goldDeep, textDecoration: 'underline', cursor: 'pointer', fontSize: 14 } }, 'Use a different email')))
           : React.createElement(React.Fragment, null,
-              React.createElement("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.7, maxWidth: 460, margin: '0 auto 18px' } }, 'You can explore your results without creating an account. Would you like to save your cognitive profile so you can return to it, review your assessment history and track your progress?'),
-              React.createElement("form", { onSubmit: submit, style: { maxWidth: 400, margin: '0 auto' } },
-                React.createElement("label", { htmlFor: 'nf-save-email', style: { display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 700, color: CP.ink, marginBottom: 6 } }, 'Enter your email address'),
+              React.createElement("div", { style: { fontSize: 14, color: CP.muted, lineHeight: 1.6, marginBottom: 14 } }, 'Add your email to keep these results and track your progress. No password needed.'),
+              React.createElement("form", { onSubmit: submit },
+                React.createElement("label", { htmlFor: 'nf-save-email', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } }, 'Email address'),
                 React.createElement("input", { id: 'nf-save-email', type: 'email', inputMode: 'email', autoComplete: 'email', required: true, value: email, onChange: (e) => setEmail(e.target.value), placeholder: 'you@example.com', style: inputStyle }),
-                React.createElement("div", { style: { marginTop: 12 } }, React.createElement("button", { type: 'submit', disabled: phase === 'sending', style: btnStyle }, phase === 'sending' ? 'Sending…' : 'Save my results'))),
-              msg && React.createElement("div", { role: 'alert', style: { marginTop: 12, fontSize: 13, color: '#991B1B' } }, msg),
-              React.createElement("div", { style: { fontSize: 12.5, color: CP.muted, lineHeight: 1.7, maxWidth: 440, margin: '16px auto 0' } }, 'No password required. We will send you a secure verification link to confirm your email address. Not now? You can leave without saving: your results stay on this device for up to 30 days. Your anonymous answers are stored without your name or email. ',
+                React.createElement("div", { style: { marginTop: 10 } }, React.createElement("button", { type: 'submit', disabled: phase === 'sending', style: btnStyle }, phase === 'sending' ? 'Sending…' : 'Save my results'))),
+              msg && React.createElement("div", { role: 'alert', style: { marginTop: 10, fontSize: 13, color: '#991B1B' } }, msg),
+              React.createElement("div", { style: { fontSize: 12.5, color: CP.faint, lineHeight: 1.6, marginTop: 12 } }, 'Not now? Your results stay on this device for up to 30 days. ',
                 React.createElement("a", { href: '/privacy.html', style: { color: CP.goldDeep } }, 'How we handle this'))));
     }
 
-    function CFIResults({ cfiResult, setView, user, setShowAuth, onRetake, saveState, shareResultId, cfiHistory, anonSave }) {
+    // Results screen: five short sections. Every number comes from the existing CFI-2.0 result (scoreCFI); nothing is recalculated here.
+    function CFIResults({ cfiResult, setView, user, onRetake, saveState, shareResultId, anonSave }) {
+      const E = React.createElement;
       const scores = cfiResult.scores;
-      const lowestMode = CFI_MODES[cfiResult.lowest];
-      const topLesson = LESSONS.find(l => l.id === cfiResult.lessonId) || LESSONS[0];
+      const leadKey = cfiLeadMode(scores);
+      const leadMode = CFI_MODES[leadKey];
+      const lowKey = cfiResult.lowest;
+      const lowMode = CFI_MODES[lowKey];
       const flags = cfiResult.flags || {};
       const answeredAlike = !!(flags.straight_lining || flags.possible_yes_saying);
-      // Second practice area: the next-lowest reported score (ties go to A, I, S, R, C order). Same practice text as the first.
-      const secondScale = CFI_SCALE_ORDER.filter(s => s !== cfiResult.lowest).reduce((m, s) => (m === null || scores[s] < scores[m]) ? s : m, null);
-      const secondMode = secondScale ? CFI_MODES[secondScale] : null;
-      // Previous saved result (not this one), for an honest side-by-side. Saved history only, nothing estimated.
-      const previous = (() => {
-        const hist = (cfiHistory || []).map(cfiResultFromRow).filter(Boolean).filter(r => !cfiResult.id || r.id !== cfiResult.id);
-        return hist.length ? hist[hist.length - 1] : null;
-      })();
-      const sinceLast = previous ? cfiChange(previous, cfiResult) : null;
 
-      const [shareState, setShareState] = useState('idle');
-
-      // Inject scoped hover/focus styles once. Kept separate from the app's
-      // global dark-theme CSS since this page is intentionally a light theme.
       useEffect(() => {
         if (!document.getElementById('nf-cp-styles')) {
           const style = document.createElement('style');
@@ -4122,219 +4113,79 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         }
       }, []);
 
-      const shareUrl = 'https://tryneuralfusion.com/cfi';
-      const leadMode = CFI_MODES[cfiLeadMode(scores)];
-      const shareText = `I'm "${leadMode.tag}". My least-used thinking mode is ${lowestMode.name}. Which mode do you lean on? Take the free 8-minute test:`;
-      const [reminderDate, setReminderDate] = useState(null);
-      const saveImage = (blob) => {
-        const url = URL.createObjectURL(blob); const a = document.createElement('a');
-        a.href = url; a.download = 'my-thinking-result.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-      };
-      const handleShare = async () => {
-        nfEvent('result_share_clicked', {});
-        const blob = await nfBuildShareImage(cfiResult);
-        const file = blob ? new File([blob], 'my-thinking-result.png', { type: 'image/png' }) : null;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'My thinking result', text: shareText + ' ' + shareUrl }); return; } catch (e) { return; /* user cancelled */ }
-        }
-        if (navigator.share) {
-          try { await navigator.share({ title: 'My thinking result', text: shareText, url: shareUrl }); return; } catch (e) { return; }
-        }
-        if (blob) saveImage(blob);
-        if (navigator.clipboard) {
-          try { await navigator.clipboard.writeText(`${shareText} ${shareUrl}`); setShareState('copied'); setTimeout(() => setShareState('idle'), 2600); } catch (e) { /* clipboard unavailable */ }
-        }
-      };
-      const handleDownloadImage = async () => {
-        const blob = await nfBuildShareImage(cfiResult);
-        if (blob) saveImage(blob);
-      };
-      const handleReminder = () => { nfEvent('retest_reminder_saved', {}); setReminderDate(nfDownloadRetestReminder(NF_RETEST_DAYS)); };
+      const card = { padding: '22px 20px', marginBottom: 14 };
+      const bar = (key) => E("div", { key, style: { marginBottom: 14 } },
+        E("div", { style: { display: 'flex', alignItems: 'baseline', marginBottom: 6 } },
+          E("div", { style: { ...syne, fontSize: 15, fontWeight: 700, color: CP.ink, flex: 1 } }, CFI_MODES[key].name),
+          E("div", { style: { ...syne, fontSize: 17, fontWeight: 800, color: CP.goldDeep } }, scores[key], E("span", { style: { fontSize: 11, color: CP.faint, fontWeight: 500 } }, ' / 100'))),
+        E("div", { role: 'img', 'aria-label': `${CFI_MODES[key].name}: ${scores[key]} out of 100`, style: { height: 8, background: CP.goldTint, borderRadius: 4, overflow: 'hidden' } },
+          E("div", { style: { width: `${scores[key]}%`, height: '100%', background: CP.gold, borderRadius: 4, transition: 'width 0.6s ease' } })));
+
+      let saveBlock;
+      if (!user) {
+        saveBlock = anonSave ? E(CFISaveCard, { ensureStored: anonSave.ensureStored }) : null;
+      } else {
+        const title = saveState === 'saving' ? 'Saving your results…' : saveState === 'failed' ? 'Your result could not be saved' : 'Results saved to your account';
+        const sub = saveState === 'failed' ? 'Use Retry in the notice above, or it will be lost when you leave this page.' : null;
+        saveBlock = E("div", { role: 'status', style: { display: 'flex', alignItems: 'center', gap: 10 } },
+          E("span", { 'aria-hidden': true, style: { color: saveState === 'failed' ? '#991B1B' : CP.goldDeep, fontSize: 18 } }, saveState === 'failed' ? '!' : saveState === 'saving' ? '…' : '✓'),
+          E("div", null,
+            E("div", { style: { ...syne, fontSize: 15, fontWeight: 700, color: CP.ink } }, title),
+            sub && E("div", { style: { fontSize: 13, color: CP.muted, marginTop: 2 } }, sub)));
+      }
 
       return (
-        React.createElement("div", { style: { background: CP.bg, paddingTop: 72, paddingBottom: 90 }, id: 'cfi-report' },
-          React.createElement("div", { style: { maxWidth: 760, margin: '0 auto', padding: '24px 20px' } },
+        E("div", { style: { background: CP.bg, paddingTop: 64, paddingBottom: 72 }, id: 'cfi-report' },
+          E("div", { style: { maxWidth: 560, margin: '0 auto', padding: '16px 16px' } },
 
-            // ── Header ──
-            React.createElement("div", { style: { textAlign: 'center', marginBottom: 36 } },
-              React.createElement(CPEyebrow, null, "Your cognitive development report"),
-              React.createElement("h1", { style: { ...syne, fontSize: 'clamp(24px,5.5vw,34px)', fontWeight: 800, color: CP.ink, marginBottom: 14, lineHeight: 1.15 } }, "How you reported working through problems"),
-              React.createElement("div", { style: { fontSize: 13.5, color: CP.muted, lineHeight: 1.7, maxWidth: 520, margin: '0 auto' } }, `Each score shows how often you said you do that kind of thinking, from 0 to 100. A higher score is not automatically better. This is ${CFI_VERSION}, a new, early-stage instrument. It is not a personality test, a mental health screening, a medical evaluation or a measure of intelligence.`)
-            ),
+            E("div", { style: { marginBottom: 18 } },
+              E(CPEyebrow, null, 'Your results'),
+              E("h1", { style: { ...syne, fontSize: 'clamp(22px,5.5vw,28px)', fontWeight: 800, color: CP.ink, lineHeight: 1.2, margin: 0 } }, 'How you reported thinking')),
 
-            user && shareResultId && React.createElement(NFRetestShare, { user, resultId: shareResultId }),
+            user && shareResultId && E(NFRetestShare, { user, resultId: shareResultId }),
 
-            // ── Your pattern (headline) ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20, background: CP.ink, borderColor: CP.ink } },
-              React.createElement("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: CP.gold, marginBottom: 10, textTransform: 'uppercase' } }, 'Your thinking pattern'),
-              React.createElement("h2", { style: { ...syne, fontSize: 'clamp(24px,6vw,32px)', fontWeight: 800, color: '#FFFFFF', marginBottom: 12, lineHeight: 1.15 } }, leadMode.tag),
-              React.createElement("div", { style: { fontSize: 14.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.75 } }, `You reported leaning on ${leadMode.name} thinking (${scores[cfiLeadMode(scores)]} / 100). Your blind spot is ${lowestMode.name} (${scores[cfiResult.lowest]} / 100): ${lowestMode.cost.replace(/^When \w+ is your lowest, /, '').replace(/^./, c => c.toUpperCase())}`)
-            ),
+            // 1. Your thinking pattern
+            E(CPCard, { style: { ...card, padding: '24px 22px', background: CP.ink, borderColor: CP.ink } },
+              E("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: CP.gold, marginBottom: 8, textTransform: 'uppercase' } }, 'Your thinking pattern'),
+              E("h2", { style: { ...syne, fontSize: 'clamp(26px,7vw,32px)', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px', lineHeight: 1.15 } }, leadMode.tag),
+              E("div", { style: { fontSize: 14.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.65 } }, `You reported leaning most on ${leadMode.name} thinking: ${leadMode.means.charAt(0).toLowerCase() + leadMode.means.slice(1)}`)),
 
-            // ── Four ways of thinking ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20 } },
-              React.createElement(CPEyebrow, null, 'Your four ways of thinking'),
-              CFI_MODE_ORDER.map(s => React.createElement(CPScaleBar, { key: s, scale: s, score: scores[s] }))
-            ),
+            // 2. Your four thinking modes
+            E(CPCard, { style: card },
+              E(CPEyebrow, null, 'Your four thinking modes'),
+              CFI_MODE_ORDER.map(bar),
+              E("div", { style: { fontSize: 12.5, color: CP.muted, lineHeight: 1.6, marginTop: 4 } }, 'These scores show how often you reported using each way of thinking. A higher score does not automatically mean better performance.')),
 
-            // ── Coordination ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20 } },
-              React.createElement(CPEyebrow, null, 'How you coordinate them'),
-              React.createElement(CPScaleBar, { scale: 'C', score: scores.C }),
-              React.createElement("div", { style: { fontSize: 12.5, color: CP.faint, lineHeight: 1.6, marginTop: 14 } }, 'Coordination is reported on its own. It is not added to the four modes.')
-            ),
+            answeredAlike && E("div", { role: 'note', style: { padding: '12px 16px', marginBottom: 14, background: CP.goldTint, border: `1px solid ${CP.borderStrong}`, borderRadius: 12, fontSize: 13, color: CP.text, lineHeight: 1.6 } },
+              'Your answers were very similar across the questions, which can make a result less informative. If you answered quickly, consider retaking it.'),
 
-            // ── Fragmentation (derived) ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20 } },
-              React.createElement(CPEyebrow, null, 'Your fragmentation'),
-              React.createElement(CPScaleBar, { scale: 'F', score: cfiResult.fragmentation }),
-              React.createElement("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.8, marginTop: 14 } }, cfiFragmentationText(cfiResult.fragmentation)),
-              React.createElement("div", { style: { fontSize: 12.5, color: CP.faint, lineHeight: 1.6, marginTop: 10 } }, 'Worked out from two things: how low your Coordination score is, and how far apart your most-used and least-used ways of thinking are. The sentence above is plain-language, provisional wording, not an established norm or band, because the CFI has no normative bands. It is not a total of the other scores, it is early-stage and not independently validated, and it is not a diagnosis. Retake the CFI after some practice to see if it moves.')
-            ),
+            // 3. Your coordination score
+            E(CPCard, { style: card },
+              E(CPEyebrow, null, 'Your coordination score'),
+              E("div", { style: { display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 8 } },
+                E("div", { style: { ...syne, fontSize: 44, fontWeight: 800, color: CP.goldDeep, lineHeight: 1 } }, scores.C),
+                E("div", { style: { fontSize: 14, color: CP.faint } }, '/ 100')),
+              E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65 } }, 'Coordination is how well you switch between ways of thinking when one stalls, and check one against another.')),
 
-            answeredAlike && React.createElement("div", { role: 'note', style: { padding: '16px 18px', marginBottom: 20, background: CP.goldTint, border: `1px solid ${CP.borderStrong}`, borderRadius: 12, fontSize: 13.5, color: CP.text, lineHeight: 1.7 } },
-              'Your answers were very similar across all 40 questions, including questions worded in opposite directions. That can make a result less informative. If you answered quickly, you may want to retake it.'),
+            // 4. One area to develop
+            E(CPCard, { style: { ...card, borderColor: CP.borderStrong } },
+              E(CPEyebrow, null, 'One area to develop'),
+              E("h2", { style: { ...syne, fontSize: 19, fontWeight: 800, color: CP.ink, margin: '0 0 6px' } }, `${lowMode.name} (${scores[lowKey]} / 100)`),
+              E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65, marginBottom: 12 } }, `This is your lowest score. ${lowMode.means}`),
+              E("div", { style: { padding: '12px 14px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}` } },
+                E("div", { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.faint, marginBottom: 4 } }, 'TRY THIS'),
+                E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.6 } }, lowMode.practice))),
 
-            // ── Where to start practising ──
-            React.createElement(CPCard, { style: { padding: '30px 26px', marginBottom: 20, borderColor: CP.borderStrong } },
-              React.createElement(CPEyebrow, null, 'What this may be costing you'),
-              React.createElement("h2", { style: { ...syne, fontSize: 18, fontWeight: 800, color: CP.ink, marginBottom: 10 } }, `Your blind spot: ${lowestMode.name} thinking`),
-              React.createElement("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.8, marginBottom: 10 } }, lowestMode.cost),
-              React.createElement("div", { style: { fontSize: 12.5, color: CP.faint, lineHeight: 1.6, marginBottom: 14 } }, 'This is based on how you reported thinking. It is a pattern to test, not a verdict, and you may use this mode less on purpose. Practising it is how you find out.'),
-              React.createElement("div", { style: { padding: '14px 16px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}`, marginBottom: 18 } },
-                React.createElement("div", { style: { ...mono, fontSize: 9, letterSpacing: 1, color: CP.faint, marginBottom: 6 } }, 'TRY THIS (A SUGGESTION, NOT A MEASURED FINDING)'),
-                React.createElement("div", { style: { fontSize: 13.5, color: CP.text, lineHeight: 1.7 } }, lowestMode.practice)
-              ),
-              secondMode && React.createElement("div", { style: { padding: '14px 16px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}`, marginBottom: 18 } },
-                React.createElement("div", { style: { ...mono, fontSize: 9, letterSpacing: 1, color: CP.faint, marginBottom: 6 } }, 'ALSO WORTH PRACTISING: ' + secondMode.name.toUpperCase() + ' (' + scores[secondScale] + ' / 100, YOUR NEXT-LOWEST)'),
-                React.createElement("div", { style: { fontSize: 13.5, color: CP.text, lineHeight: 1.7 } }, secondMode.practice)
-              ),
-              React.createElement("div", { style: { padding: '18px', background: CP.surface, borderRadius: 14, border: `1px solid ${CP.border}` } },
-                React.createElement("div", { style: { ...mono, fontSize: 9.5, letterSpacing: 1, color: CP.goldDeep, marginBottom: 10 } }, 'RECOMMENDED LESSON'),
-                React.createElement("div", { style: { ...syne, fontSize: 16, fontWeight: 800, color: CP.ink, marginBottom: 8 } }, topLesson.title),
-                React.createElement("div", { style: { fontSize: 13, color: CP.muted, lineHeight: 1.6, marginBottom: 16 } }, topLesson.sub),
-                React.createElement("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-                  React.createElement(CPButton, { onClick: () => setView('lessons') }, 'Start this lesson →'),
-                  React.createElement(CPButton, { variant: 'outline', onClick: () => setView('lessons') }, 'See all lessons →')
-                )
-              )
-            ),
+            // 5. Save your results + continue
+            E(CPCard, { style: { ...card, padding: '22px 20px 20px' } },
+              saveBlock,
+              E("div", { className: "nf-cp-noprint", style: { marginTop: saveBlock ? 18 : 0 } },
+                E(CPButton, { onClick: () => setView('home'), style: { width: '100%' } }, 'Continue to NeuralFusion'))),
 
-            // ── Integration session ──
-            React.createElement(CPCard, { style: { padding: '36px 26px', marginBottom: 20, background: CP.ink } },
-              React.createElement("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: CP.gold, marginBottom: 12, textTransform: 'uppercase' } }, "Your First Integration Session"),
-              React.createElement("h2", { style: { ...syne, fontSize: 19, fontWeight: 800, color: '#FFFFFF', marginBottom: 10 } }, "Let's Put Your Thinking to Work."),
-              React.createElement("div", { style: { fontSize: 13.5, color: 'rgba(255,255,255,0.68)', lineHeight: 1.7, marginBottom: 24, maxWidth: 480 } }, "Choose a real decision, problem, or idea you're currently working through. The Decision helper walks your four ways of thinking through it, one at a time."),
-              React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(190px,100%),1fr))', gap: 14, marginBottom: 26 } },
-                [...PROTOCOL_STEPS.map(s => ({ num: s.num, title: s.title, subtitle: s.subtitle })),
-                 { num: '05', title: 'FUSE', subtitle: 'See where your reasoning and instincts agree, and where they don\u2019t.' }
-                ].map((s, i) => (
-                  React.createElement("div", { key: i, style: { padding: '14px 4px' } },
-                    React.createElement("div", { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.gold, marginBottom: 6 } }, s.num),
-                    React.createElement("div", { style: { ...syne, fontSize: 13, fontWeight: 800, color: '#FFFFFF', marginBottom: 4 } }, s.title),
-                    React.createElement("div", { style: { fontSize: 12, color: 'rgba(255,255,255,0.85)', lineHeight: 1.5 } }, s.subtitle)
-                  )
-                ))
-              ),
-              React.createElement(CPButton, { onClick: () => setView('protocol'), style: { width: '100%', justifyContent: 'center' } }, 'Think through a decision →')
-            ),
+            E("div", { className: "nf-cp-noprint", style: { textAlign: 'center' } },
+              E("button", { type: 'button', onClick: onRetake, style: { background: 'none', border: 'none', color: CP.muted, fontSize: 13, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 } }, 'Retake assessment')),
 
-            // ── Training path ──
-            React.createElement("div", { style: { marginBottom: 20 } },
-              React.createElement(CPEyebrow, null, 'Your next steps'),
-              React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px,100%),1fr))', gap: 12 } },
-                CP_JOURNEY.map((s, i) => (
-                  React.createElement("button", { key: i, onClick: () => setView(s.view), className: "nf-cp-row", style: { textAlign: 'left', cursor: 'pointer', padding: '16px 14px', background: CP.card, border: `1px solid ${CP.border}`, borderRadius: 12 } },
-                    React.createElement("div", { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.gold, marginBottom: 8 } }, s.step),
-                    React.createElement("div", { style: { ...syne, fontSize: 13, fontWeight: 800, color: CP.ink, marginBottom: 4 } }, s.title),
-                    React.createElement("div", { style: { fontSize: 11.5, color: CP.muted, lineHeight: 1.5 } }, s.desc)
-                  )
-                ))
-              )
-            ),
-
-            // ── Change over time ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20 } },
-              React.createElement(CPEyebrow, null, 'Track Your Progress'),
-              React.createElement("div", { style: { ...syne, fontSize: 15, fontWeight: 800, color: CP.ink, marginBottom: 8 } }, 'Your starting point'),
-              React.createElement("div", { style: { fontSize: 13.5, color: CP.muted, lineHeight: 1.7, marginBottom: 16, maxWidth: 480 } }, "Your first result is your baseline. Complete some training and retake the CFI, and My progress will show how each score moved, up or down."),
-              sinceLast && React.createElement("div", { style: { marginBottom: 18 } },
-                React.createElement("div", { style: { fontSize: 13.5, color: CP.text, lineHeight: 1.7, marginBottom: 8 } }, 'Compared with your previous CFI' + (previous.created_at ? ' on ' + new Date(previous.created_at).toLocaleDateString() : '') + ':'),
-                [
-                  ['Baseline Coordination', previous.scores.C + ' / 100'],
-                  ['Current Coordination', cfiResult.scores.C + ' / 100'],
-                  ['Clarity Delta (Coordination change)', (sinceLast.C > 0 ? '+' : '') + sinceLast.C],
-                  ['Baseline Fragmentation', previous.fragmentation + ' / 100'],
-                  ['Current Fragmentation', cfiResult.fragmentation + ' / 100'],
-                  ['Fragmentation change', (sinceLast.F > 0 ? '+' : '') + sinceLast.F],
-                ].map(r => React.createElement("div", { key: r[0], style: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 0', borderBottom: `1px solid ${CP.border}`, fontSize: 13.5, color: CP.text } },
-                  React.createElement("span", null, r[0]), React.createElement("span", { style: { color: CP.muted } }, r[1]))),
-                CFI_MODE_ORDER.map(s => React.createElement("div", { key: s, style: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 0', borderBottom: `1px solid ${CP.border}`, fontSize: 13.5, color: CP.text } },
-                  React.createElement("span", null, CFI_MODES[s].name), React.createElement("span", { style: { color: CP.muted } }, cfiPointsText(sinceLast[s])))),
-                React.createElement("div", { style: { fontSize: 12.5, color: CP.faint, lineHeight: 1.6, marginTop: 10 } }, 'A higher mode score means you reported that kind of thinking more often, not that the result is better. For Fragmentation, lower means your thinking is working together more. Clarity Delta is the change in your reported Coordination score, and Fragmentation change is shown separately. These are self-reported differences. Scores move for many reasons, including how you felt on the day, so treat one change as a prompt for reflection, not proof of progress or a cause.')
-              ),
-              React.createElement("div", { style: { padding: '14px 16px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}`, marginBottom: 16 } },
-                React.createElement("div", { style: { ...mono, fontSize: 9, letterSpacing: 1, color: CP.faint, marginBottom: 6 } }, `RETAKE IN ${NF_RETEST_DAYS} DAYS`),
-                React.createElement("div", { style: { fontSize: 13.5, color: CP.text, lineHeight: 1.7, marginBottom: 12 } }, reminderDate ? `Reminder saved for ${reminderDate.toLocaleDateString()}.` : 'Without a second reading you cannot tell whether your practice changed how you reported thinking. Put the retake in your calendar now.'),
-                !reminderDate && React.createElement(CPButton, { variant: 'outline', onClick: handleReminder }, 'Add retake reminder to my calendar')
-              ),
-              React.createElement(CPButton, { variant: 'outline', onClick: () => setView('analytics') }, 'Open my progress →')
-            ),
-
-            // ── Shareable result ──
-            React.createElement(CPCard, { style: { padding: '28px 26px', marginBottom: 20, textAlign: 'center' } },
-              React.createElement(CPEyebrow, null, 'Share your result'),
-              React.createElement("div", { style: { fontSize: 13.5, color: CP.muted, lineHeight: 1.7, marginBottom: 18, maxWidth: 440, margin: '0 auto 18px' } }, "You discovered how you think. Now invite someone else to discover theirs."),
-              React.createElement("div", { style: { display: 'inline-block', textAlign: 'left', padding: '20px 24px', background: CP.ink, borderRadius: 14, marginBottom: 20 } },
-                React.createElement("div", { style: { ...syne, fontSize: 12, fontWeight: 800, color: CP.gold, letterSpacing: 1, marginBottom: 10 } }, 'NEURALFUSION · My thinking result'),
-                React.createElement("div", { style: { ...syne, fontSize: 20, fontWeight: 800, color: '#FFFFFF', marginBottom: 4 } }, leadMode.tag),
-                React.createElement("div", { style: { fontSize: 12.5, color: CP.gold, marginBottom: 10 } }, 'Blind spot: ' + lowestMode.name),
-                CFI_SCALE_ORDER.map(s => (
-                  React.createElement("div", { key: s, style: { display: 'flex', justifyContent: 'space-between', gap: 24, fontSize: 12.5, color: 'rgba(255,255,255,0.85)', padding: '3px 0' } },
-                    React.createElement("span", null, CFI_MODES[s].name), React.createElement("span", { style: { color: CP.gold, fontWeight: 700 } }, scores[s])
-                  )
-                )),
-                React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', gap: 24, fontSize: 12.5, color: 'rgba(255,255,255,0.85)', padding: '3px 0' } },
-                  React.createElement("span", null, 'Fragmentation'), React.createElement("span", { style: { color: CP.gold, fontWeight: 700 } }, cfiResult.fragmentation)
-                ),
-                React.createElement("div", { style: { fontSize: 10.5, color: 'rgba(255,255,255,0.8)', marginTop: 10 } }, 'Which mode do you lean on? tryneuralfusion.com/cfi')
-              ),
-              React.createElement("div", null,
-                React.createElement("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' } },
-                  React.createElement(CPButton, { onClick: handleShare }, shareState === 'copied' ? 'Image saved, link copied ✓' : 'Share my result card'),
-                  React.createElement(CPButton, { variant: 'outline', onClick: handleDownloadImage }, 'Download image')
-                )
-              )
-            ),
-
-            // ── Save / account ──
-            !user && anonSave && React.createElement(CFISaveCard, { ensureStored: anonSave.ensureStored }),
-            user && React.createElement("div", { className: "nf-cp-noprint", style: { padding: '28px 24px', marginBottom: 24, textAlign: 'center' } },
-              React.createElement("div", { style: { ...syne, fontSize: 14, fontWeight: 800, color: CP.ink, marginBottom: 8 } },
-                !user ? 'Save your results and track your growth'
-                  : saveState === 'saving' ? 'Saving your results…'
-                  : saveState === 'failed' ? 'Your result could not be saved'
-                  : 'Your progress is saved.'
-              ),
-              React.createElement("div", { style: { fontSize: 13, color: CP.muted, marginBottom: 20, maxWidth: 440, margin: '0 auto 20px', lineHeight: 1.7 } },
-                !user ? 'Create a free account to save this report, track your progress over time, and unlock your personalized learning path.'
-                  : saveState === 'failed' ? 'See the notice above: retry the save, or it will be lost when you leave this page.'
-                  : 'Retake the CFI after some practice to see how your scores change.'
-              ),
-              !user && React.createElement(CPButton, { onClick: () => setShowAuth(true) }, 'Create free account')
-            ),
-
-            // ── Final CTA ──
-            React.createElement("div", { style: { textAlign: 'center', marginBottom: 32 } },
-              React.createElement("h2", { style: { ...syne, fontSize: 20, fontWeight: 800, color: CP.ink, marginBottom: 8 } }, 'Think Better. Deliberately.'),
-              React.createElement("div", { style: { fontSize: 13.5, color: CP.muted, marginBottom: 22 } }, 'Your result is only the beginning.'),
-              React.createElement("div", { className: "nf-cp-noprint", style: { display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' } },
-                React.createElement(CPButton, { onClick: () => setView('lessons') }, 'Keep going →'),
-                React.createElement(CPButton, { variant: 'outline', onClick: () => window.print() }, 'Download PDF report'),
-                React.createElement(CPButton, { variant: 'ghost', onClick: onRetake }, 'Retake assessment')
-              )
-            )
+            E("div", { style: { fontSize: 11.5, color: CP.faint, lineHeight: 1.6, textAlign: 'center', marginTop: 4 } }, `${CFI_VERSION} is an early-stage self-report tool. It is not a diagnosis or a measure of intelligence.`)
           )
         )
       );
