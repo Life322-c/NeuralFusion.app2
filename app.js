@@ -141,13 +141,6 @@ const { useState, useEffect, useCallback, useRef, useMemo } = React;
     // No credentials are stored in the client bundle.
 
 
-    // ── Currency Reference ────────────────────────────────────────────
-    // All prices are charged and settled in Naira via Paystack. This is only
-    // an approximate USD reference so international visitors aren't left
-    // guessing what a price means, it is NOT used for any actual charge.
-    // Update NGN_PER_USD periodically to keep the estimate reasonable.
-    const NGN_PER_USD = 1500;
-    const usdApprox = (kobo) => `~$${Math.round((kobo/100)/NGN_PER_USD).toLocaleString()} USD`;
 
     const syne = { fontFamily: "'Syne', sans-serif" };
     const mono = { fontFamily: "'Space Mono', monospace" };
@@ -443,6 +436,10 @@ const { useState, useEffect, useCallback, useRef, useMemo } = React;
       paidLessonRange: 'Lessons 2 to 5',
       resourceListing: ['Quick Reference Guide', 'Glossary', 'Core Loop Reference', 'Integration Protocol Reference', 'Cognitive Anchor Guide', 'Temporal Compression Guide', 'Mode Containment Guide', 'Decision Journal', 'Reflection Journal', 'Progress Tracker', 'Practice Schedule'],
     };
+    // Lessons 2 to 5 and the Quick Reference Guide are NOT bundled here. They are read from the database
+    // (lesson_journeys, lesson_pages) and only returned when has_feature_access() allows it.
+    const NF_JOURNEY_REMOTE = {};
+    const LESSON_CONTENT_REMOTE = {};
     const LESSONS = [
       { id:1, title:'How your mind works', sub:'Understand your four ways of thinking and how to switch between them.', level:'Foundation', free:true, duration:'25 min', brain:'all' },
       { id:2, title:'Switching how you think', sub:'Move between ways of thinking on purpose.', level:'Intermediate', free:false, duration:'28 min', brain:'analytical' },
@@ -595,625 +592,7 @@ ASSIGNMENT (Next 24 Hours)
 
 No perfection is required at this stage. Awareness itself is progress.` }
       ]},
-      2: { pages: [
-        { title: `Learning Objectives`, body: `By the end of Lesson Two, you will be able to:
-
-1. Recognize your dominant, default mode without conscious effort.
-2. Enter and exit any of the Four Thinking Modes on command, using a specific activation question.
-3. Identify the risk of overusing any single mode and correct for it.
-4. Apply the Emergency Reset protocol to interrupt mental overload within a minute.
-
-WHY THIS LESSON MATTERS
-
-Lesson One taught you to notice which mode is active. Lesson Two teaches you to choose it. This is the difference between observing your weather and being able to change it. Without this skill, awareness alone can become a passive habit: you notice you are overthinking, but you stay stuck in it. Mode activation gives you the lever to move.` },
-        { title: `Cognitive Principles & The Core Truth`, body: `PRINCIPLE 1: REACTION IS THE DEFAULT STATE
-
-Most people do not think; they react. Thoughts appear automatically because the brain defaults to habit, emotion, or urgency rather than deliberate selection. This is efficient for survival, but poorly suited to complex modern decisions.
-
-PRINCIPLE 2: CONTROL BEGINS AT THE POINT OF CHOICE
-
-NeuralFusion replaces reaction with activation. Control does not begin when a decision is made; it begins the moment you choose how to think about the situation in the first place.
-
-KEY TAKEAWAY: Reaction is automatic. Activation is chosen. Every time you pause before a default thought pattern takes over, you are practicing NeuralFusion.` },
-        { title: `Each Mode: Best Use & Overuse Risk`, body: `Lesson One introduced the four thinking modes by function. Lesson Two adds a second dimension: what each mode is best used for, and the specific risk that appears when it is overused.
-
-▰ ANALYTICAL (Precision): Best for decisions, planning, and problem breakdown. Overused, it produces rigidity and overthinking.
-
-▱ INTUITIVE (Insight): Best for fast judgment, pattern sensing, and direction. Overused, it produces impulsiveness.
-
-▲ ASSOCIATIVE (Expansion): Best for creativity, new ideas, and connections. Overused, it produces distraction.
-
-△ REFLECTIVE (Meaning): Best for self-awareness, evaluation, and learning. Overused, it produces rumination.
-
-NeuralFusion is not about staying in one mode. It is about moving between all four deliberately, spending only as much time in each as the situation actually requires.` },
-        { title: `Mode Activation Signals`, body: `Each mode has a mental entry signal: a specific question that reliably switches your thinking into that mode. Learning these signals is what gives you control.
-
-▰ ANALYTICAL: "What are the facts?"
-
-▱ INTUITIVE: Pause, then ask, "What feels correct?"
-
-▲ ASSOCIATIVE: "What else is this connected to?"
-
-△ REFLECTIVE: "What does this mean for me?"
-
-Questions are switches. Asking the right question is often enough, on its own, to shift which part of your mind is doing the work.` },
-        { title: `Real-World Applications`, body: `BUSINESS: A sales lead has gone quiet after weeks of promising conversation. The default reaction is anxious rumination, Reflective overused, spiraling. Applying the Analytical activation question interrupts the spiral: the facts are that the deal is delayed, not dead.
-
-LEADERSHIP: A manager receives a sharply worded email from a senior stakeholder. The default reaction is Intuitive alarm. Deliberately activating Analytical mode reveals the email is blunt in tone but not actually escalatory in content.
-
-STUDENT: A student receives a lower grade than expected and drops into Reflective rumination about their ability. Activating Associative mode surfaces a more useful angle: a fixable skill gap, not a fixed trait.
-
-DAILY LIFE: Someone feels a sudden urge to buy something impulsively while browsing online, Intuitive running unchecked. Activating Reflective mode creates enough of a pause to notice the impulse is about boredom, not need.` },
-        { title: `Try It Now`, body: `Recall the last time you felt "stuck" in a thought loop.
-
-Identify which mode you were likely overusing, using the risk list above.
-
-Say the activation question for a different mode out loud, right now, and notice the shift.` },
-        { title: `The NeuralFusion Switching Drill`, body: `This drill builds mode awareness by deliberately spending time in each of the four thinking modes, back to back, on the same neutral topic.
-
-WORKSHEET: 7 MINUTES
-
-1. Sit upright and breathe slowly for a few seconds.
-2. Choose a neutral topic, for example, your day so far.
-3. Spend 60 seconds in Analytical mode: facts only.
-4. Spend 60 seconds in Intuitive mode: your gut response.
-5. Spend 60 seconds in Associative mode: ideas and connections.
-6. Spend 60 seconds in Reflective mode: meaning or lesson.
-7. Spend the remaining time noticing the distinct mental "texture" of each mode.
-
-EXPERT TIP: The goal is not the content you produce; it is building a felt sense of what each mode is like from the inside, so you can recognize it instantly in real situations.` },
-        { title: `Stopping Mental Overload: The Emergency Reset`, body: `When thoughts feel overwhelming, use this four-step protocol:
-
-1. Pause.
-2. Name the mode you are stuck in.
-3. Switch deliberately to Reflective mode.
-4. Ask: "What is one thing I can control right now?"
-
-This collapses noise into clarity by forcing a single, small, actionable focus, Reflective mode's natural function.
-
-KEY TAKEAWAY: Mental freedom is the ability to switch your thoughts, not escape them. NeuralFusion gives you that freedom through the Emergency Reset.` },
-        { title: `Reflection Questions & Practice Exercises`, body: `REFLECTION QUESTIONS
-
-· What is your default mode, and in which situations does it serve you least well?
-· Which activation question was hardest for you to use naturally? What made it difficult?
-· Describe a moment this week when the Emergency Reset would have helped, in hindsight.
-· How did the "texture" of each mode feel different during the Switching Drill?
-
-EXERCISE A: FORCED MODE ENTRY
-Three times today, deliberately activate a mode you are not currently in, using its activation question, regardless of the situation.
-
-DECISION DRILL: OVERUSE DETECTION
-Look back at a recent decision that did not go well. Identify which mode was likely overused. Name what the opposite, underused mode would have contributed.
-
-MENTAL TRAINING ACTIVITY: THE RESET REHEARSAL
-Even when not overwhelmed, rehearse the Emergency Reset once per day so it is already familiar when you actually need it under pressure.` },
-        { title: `Common Mistakes & Success Indicators`, body: `COMMON MISTAKES
-
-· Waiting until overload is severe before attempting the Emergency Reset; it works best used early.
-· Treating one mode as "better" than the others rather than situational.
-· Skipping the naming step in the Emergency Reset; naming the mode is what creates the separation needed to switch out of it.
-· Practicing the Switching Drill only once instead of repeating it until transitions feel distinct.
-
-SUCCESS INDICATORS
-
-· You can identify your default mode without needing to think hard about it.
-· You have used at least one activation question in a real, unplanned situation this week.
-· You can recite the Emergency Reset from memory.
-· You notice mode dominance, your own or observed in others, more often in daily life.` },
-        { title: `Recap & Assignment`, body: `END-OF-LESSON RECAP
-
-· Mental control begins at the point of choice, not after a thought has already run its course.
-· Each mode has a best use and a risk when overused: rigidity, impulsiveness, distraction, or rumination.
-· Each mode has a specific activation question that reliably switches you into it.
-· The Emergency Reset, Pause, Name, Switch to Reflective, Ask what you can control, interrupts overload in under a minute.
-
-ASSIGNMENT (Next 48 Hours)
-
-1. Identify your default mode in three separate situations.
-2. Practice switching mode deliberately at least once per day.
-3. Write one sentence on what changed as a result.
-
-Consistency builds mastery. A single successful switch matters less than repeating the practice across multiple days.` }
-      ]},
-      3: { pages: [
-        { title: `Learning Objectives`, body: `By the end of Lesson Three, you will be able to:
-
-1. Explain why most decisions fail, in NeuralFusion terms.
-2. Define synthesis as integration rather than compromise.
-3. Apply the four-step Synthesis Framework: Extract, Align, Compress, Decide.
-4. Use the Commitment Lock to convert a decision into stable action.
-5. Respond to post-decision doubt without breaking a completed synthesis.
-
-WHY THIS LESSON MATTERS
-
-Lessons One and Two built awareness and control of individual modes. Lesson Three is where those separate skills become useful: converting multiple, sometimes contradictory, streams of thought into one decision you can actually act on. This is the core power of NeuralFusion: most people are not short on information or ideas; they are short on a reliable method for integrating them.` },
-        { title: `Cognitive Principles`, body: `PRINCIPLE 1: FRAGMENTATION, NOT EFFORT, CAUSES DECISION FAILURE
-
-Decisions fail not because of a lack of intelligence but because of internal fragmentation: logic arguing with emotion, intuition contradicting the facts, creativity overwhelming focus. NeuralFusion ends this internal conflict by unifying the outputs of all four thinking modes rather than letting one silence the others.
-
-PRINCIPLE 2: A FUSED MIND DOES NOT HESITATE
-
-Hesitation is frequently a symptom of unresolved fragmentation, not of an inherently difficult decision. Once modes are genuinely synthesized, the felt experience of the decision changes from uncertain to settled.
-
-KEY TAKEAWAY: NeuralFusion ends internal conflict by unifying outputs. A fused mind does not hesitate.` },
-        { title: `What Synthesis Really Means`, body: `Synthesis is not compromise. Synthesis is integration. Three conditions define real synthesis:
-
-· Each mode contributes something to the final conclusion.
-· No single mode dominates or silences the others.
-· One clear conclusion emerges from the combination.
-
-NeuralFusion treats the four thinking modes as advisors, not rulers. Their role is to inform the decision, not to individually control it.` },
-        { title: `The NeuralFusion Synthesis Framework`, body: `After activating all four thinking modes on a given decision, synthesis follows a strict, repeatable order:
-
-1. EXTRACT: Identify the single strongest output from each of the four thinking modes.
-2. ALIGN: Check the four outputs for overlap and for direct contradiction.
-3. COMPRESS: Reduce the aligned outputs into one core insight.
-4. DECIDE: Commit mentally to a single direction based on that insight.
-
-KEY TAKEAWAY: Clarity is compression. The Synthesis Framework works because it forces multiple valid inputs down into one usable conclusion.` },
-        { title: `Real-World Applications`, body: `BUSINESS: A founder is deciding whether to enter a new market. Extract: Analytical surfaces strong demand data; Intuitive surfaces hesitation about timing; Associative surfaces a phased-entry option; Reflective surfaces a concern about spreading focus too thin. Align: the hesitation and the focus concern point the same direction. Compress: "enter, but only through the phased option." Decide: a limited pilot rather than a full launch.
-
-LEADERSHIP: A manager must decide whether to promote from within or hire externally. The four outputs converge on a hybrid path: promote internally, hire externally into a different open role. Decide: both moves happen together.
-
-STUDENT: A student choosing a thesis topic finds the two candidate topics can be partially combined into one integrated question that serves long-term interests.
-
-DAILY LIFE: Someone deciding whether to move to a new city finds all four thinking modes align. The decision is made, and the Commitment Lock is applied so it is not relitigated every time nerves appear.` },
-        { title: `Try It Now`, body: `Think of a decision you are currently sitting on.
-
-Write one line of output for each mode: Analytical, Intuitive, Associative, Reflective.
-
-Underline where they already agree; that overlap is the seed of your synthesis.` },
-        { title: `Guided Practice: Full NeuralFusion Cycle`, body: `WORKSHEET: 10 MINUTES, ONE DECISION, ONE DIRECTION
-
-1. Choose a real decision you are currently facing.
-2. Write the Analytical output: facts and constraints.
-3. Write the Intuitive output: your strongest gut signal.
-4. Write the Associative output: your best idea or option.
-5. Write the Reflective output: the lesson or value at stake.
-6. Underline the common theme across all four.
-7. Write your decision as a single sentence.
-8. Read that sentence aloud, slowly.
-
-Most people notice a measurable reduction in mental tension once the one-sentence decision is written and read aloud; this is the felt signature of synthesis.` },
-        { title: `The Commitment Lock & Handling Doubt`, body: `THE COMMITMENT LOCK
-
-Most people can think clearly but still fail to commit. Once synthesis is complete, re-analysis stops. Action begins immediately, even if only a small first step.
-
-Revisiting a decision without new information breaks fusion. The Commitment Lock exists specifically to prevent this: it trains decisiveness, not stubbornness.
-
-HANDLING DOUBT AFTER A DECISION
-
-Doubt after a completed synthesis usually means a mode is reactivating unnecessarily, not that the decision itself was wrong.
-
-1. Identify which mode has reactivated.
-2. Acknowledge it without immediately acting on it.
-3. Return deliberately to the fused conclusion you already reached.
-
-EXPERT TIP: Doubt is data about a mode, not necessarily about the decision. Separating the two is what preserves stability after synthesis.` },
-        { title: `Reflection Questions & Practice Exercises`, body: `REFLECTION QUESTIONS
-
-· Describe a past decision where one mode clearly dominated the others. What was the outcome?
-· What did the moment of "compression" feel like during your guided practice?
-· Where in your life do you tend to break the Commitment Lock by re-analyzing after deciding?
-· What is one decision currently waiting on you that could benefit from the Synthesis Framework?
-
-EXERCISE A: THE OVERLAP HUNT
-For any decision, write all four mode outputs before looking for agreement. Most people jump to compression too early; forcing full extraction first produces a more honest synthesis.
-
-DECISION DRILL: 24-HOUR COMMITMENT
-Apply the full Synthesis Framework to a real decision, then commit to taking no further analysis on it for 24 hours, regardless of doubt that surfaces.` },
-        { title: `Common Mistakes & Success Indicators`, body: `COMMON MISTAKES
-
-· Compressing before genuinely extracting all four mode outputs.
-· Treating disagreement between modes as a problem to eliminate rather than information to align.
-· Breaking the Commitment Lock the first time doubt appears, rather than running the doubt-handling protocol.
-· Skipping the step of reading the decision sentence aloud, which measurably reinforces the felt sense of closure.
-
-SUCCESS INDICATORS
-
-· You can produce four distinct mode outputs for a real decision without effort.
-· You can identify the common theme across those outputs without forcing it.
-· You have applied the Commitment Lock at least once and held it despite doubt.
-· Your decisions increasingly feel settled rather than merely made.` },
-        { title: `Key Insight, Recap & Assignment`, body: `KEY INSIGHT: Clarity is not finding the right answer; it is unifying the mind. NeuralFusion makes clarity repeatable.
-
-END-OF-LESSON RECAP
-
-· Decisions fail from fragmentation, modes arguing with each other, not from a lack of intelligence.
-· Synthesis is integration: every mode contributes, none dominates, one conclusion emerges.
-· The Synthesis Framework runs Extract → Align → Compress → Decide.
-· The Commitment Lock stops re-analysis once synthesis is complete.
-· Post-decision doubt is handled by identifying, acknowledging, and returning to the fused conclusion.
-
-ASSIGNMENT (Next 72 Hours)
-
-1. Apply the full Synthesis Framework to one real decision.
-2. Act on it.
-3. Record what changed, emotionally and mentally, after acting.
-
-Action completes the loop. Synthesis that is never acted on remains theoretical rather than trained.` }
-      ]},
-      4: { pages: [
-        { title: `Learning Objectives`, body: `By the end of Lesson Four, you will be able to:
-
-1. Explain why clarity collapses under pressure, in NeuralFusion terms.
-2. Distinguish stabilization from suppression.
-3. Apply the three NeuralFusion Stabilizers: Cognitive Anchor, Temporal Compression, and Mode Containment.
-4. Complete the Pressure Simulation guided practice.
-5. Recognize and interrupt the early signs of mental relapse after a decision.
-
-WHY THIS LESSON MATTERS
-
-Lessons One through Three build clarity under calm conditions: a seated practice, a quiet moment to write, time to think. Real decisions rarely happen that way. Pressure, urgency, and emotion are exactly the conditions under which fused thinking is most needed and most likely to collapse. Lesson Four closes that gap: it trains clarity that survives contact with stress, rather than clarity that only works in ideal conditions.` },
-        { title: `Cognitive Principles`, body: `PRINCIPLE 1: PRESSURE IS NOT THE ENEMY, INSTABILITY IS
-
-NeuralFusion does not treat pressure as something to eliminate or avoid. Pressure is a normal feature of meaningful decisions. The actual problem is instability: the tendency for a fused conclusion to collapse back into fragmentation the moment stress rises.
-
-PRINCIPLE 2: STABILIZATION IS CONTAINMENT, NOT SUPPRESSION
-
-Stabilizing a mode does not mean silencing it. It means preventing any one mode, usually emotion or urgency-driven analysis, from seizing full control of the decision. The other modes remain present; they are simply prevented from being overridden.` },
-        { title: `Why Clarity Collapses Under Pressure`, body: `Pressure reliably triggers three responses in an untrained mind:
-
-1. Emotional hijacking: feeling takes over before reasoning has a chance to contribute.
-2. Narrow attention: the mind fixates on the most urgent-seeming detail and loses the wider picture.
-3. Mode dominance: usually emotion or rushed analysis takes over completely, silencing the other modes.
-
-Under real pressure, the brain shifts into survival prioritization rather than deliberate reasoning. This is a normal biological response, not a personal failure, but it is exactly the state NeuralFusion trains you to recognize and work with.
-
-KEY TAKEAWAY: NeuralFusion does not fight pressure. It absorbs and stabilizes it. Pressure is not the enemy; instability is.` },
-        { title: `The Stabilization Principle`, body: `Stabilization means holding one fused conclusion while emotion or urgency is present, without letting either take over the decision. This is containment, not suppression.
-
-A stabilized mind under pressure feels distinctly different from either panic or forced calm:
-
-· Calm but alert: not numb, not frozen.
-· Focused but flexible: able to hold a direction while still noticing new information.
-· Certain without aggression: decisive without needing to force the outcome.` },
-        { title: `The Three NeuralFusion Stabilizers`, body: `1. COGNITIVE ANCHOR
-A short internal statement that locks in a completed synthesis, preventing re-fragmentation. Examples: "This is my decision" or "I have already fused this." The anchor is a specific, repeatable interruption of the impulse to re-open a decision under stress.
-
-2. TEMPORAL COMPRESSION
-Pressure distorts time, making distant consequences feel as urgent as immediate ones. NeuralFusion compresses time deliberately by asking: "What matters in the next 10 minutes?" This narrows the decision space to what is actually actionable right now.
-
-3. MODE CONTAINMENT
-When one mode flares up under pressure, most often emotion, the response is not to eliminate it. It is to identify it, reduce its influence on the current decision, and return authority to the already-completed synthesis. No mode is removed; it is simply regulated back to its appropriate role as one advisor among four.` },
-        { title: `Real-World Applications`, body: `BUSINESS: A founder receives an unexpectedly aggressive counteroffer minutes before a call. Anchor: "I already know my walk-away terms." Compression: "What matters in the next 10 minutes is staying calm on this call." Containment: the flare of anxious urgency is named and set aside.
-
-LEADERSHIP: A manager is blindsided by a public complaint during a meeting. Anchor: "I lead by listening first, deciding later." Compression: focus only on responding calmly in the room, deferring resolution to a scheduled follow-up.
-
-STUDENT: A student opens an exam and blanks on the first question. Anchor: "I know this material; the block is temporary." Compression: start with a question they do know.
-
-DAILY LIFE: Someone receives a tense text while driving. Anchor: "I don't need to resolve this right now." Compression narrows focus to driving safely.` },
-        { title: `Try It Now`, body: `Recall a recent moment of real pressure, not hypothetical, something that actually happened.
-
-Write one Cognitive Anchor statement you could have used in that exact moment.
-
-Write the one thing that genuinely mattered in the next 10 minutes of that situation.` },
-        { title: `Guided Practice: Pressure Simulation`, body: `WORKSHEET: 8 MINUTES, STABILIZED THINKING DRILL
-
-1. Recall a recent stressful moment in specific detail.
-2. Identify which mode was dominant at the time.
-3. Re-run the situation mentally using one Cognitive Anchor.
-4. Apply Temporal Compression: name what actually mattered in the next 10 minutes.
-5. Notice how the level of tension changes compared to your memory of the original moment.
-
-EXPERT TIP: Rehearsing a stabilizer on a past event trains the same neural pathway as using it live, with none of the real-time cost of getting it wrong. Repeat this drill on different memories to generalize the skill.` },
-        { title: `Preventing Mental Relapse`, body: `Relapse is the return of fragmented thinking after a decision has already been stabilized. It typically happens through two mechanisms:
-
-· Decisions are revisited emotionally rather than because of genuinely new information.
-· Old habitual patterns of reaction regain control once the pressure of the moment has passed.
-
-Relapse is not a sign that stabilization failed permanently; it is a normal part of the training process, best treated as information rather than as failure.
-
-RELAPSE PREVENTION PROTOCOL
-
-1. Recognize the trigger that caused the relapse.
-2. Re-state the fused conclusion you had already reached.
-3. Take one action aligned with that conclusion, however small.
-
-Action stabilizes thought. The fastest way out of a relapse is a small aligned action, not further analysis of why the relapse happened.` },
-        { title: `Reflection, Mistakes & Success Indicators`, body: `REFLECTION QUESTIONS
-
-· What is your default pressure response: emotional hijacking, narrow attention, or mode dominance?
-· Which of the three Stabilizers feels most natural to you? Which feels hardest?
-· Describe a recent relapse into fragmented thinking after a decision felt settled.
-
-COMMON MISTAKES
-
-· Trying to eliminate pressure or emotion entirely, rather than stabilizing while it is present.
-· Using a Cognitive Anchor as empty positive self-talk rather than a specific reference to a completed synthesis.
-· Skipping Temporal Compression and trying to resolve the entire situation at once under pressure.
-
-SUCCESS INDICATORS
-
-· You can name your own default pressure response.
-· You have used a Cognitive Anchor in an actual moment of pressure, not just in rehearsal.
-· You can apply Temporal Compression to a live situation within a few seconds.` },
-        { title: `Key Insight, Recap & Assignment`, body: `KEY INSIGHT: Mental mastery is not calm thinking; it is stable thinking. NeuralFusion creates stability that survives pressure, rather than clarity that only works when conditions are ideal.
-
-END-OF-LESSON RECAP
-
-· Pressure triggers emotional hijacking, narrow attention, and mode dominance in an untrained mind.
-· Stabilization is containment, not suppression: no mode is eliminated, only regulated.
-· The three Stabilizers are the Cognitive Anchor, Temporal Compression, and Mode Containment.
-· Relapse is normal and reversible through recognition, re-statement, and one aligned action.
-
-ASSIGNMENT (Next 72 Hours)
-
-1. Apply stabilization during one real stressful event.
-2. Use at least one of the three Stabilizers deliberately.
-3. Record the outcome, including what worked and what didn't.
-
-Stability strengthens with use. The first application under real pressure is rarely smooth; that is expected, not a sign of failure.` }
-      ]},
-      5: { pages: [
-        { title: `Learning Objectives`, body: `By the end of Lesson Five, you will be able to:
-
-1. Define cognitive fluency and distinguish it from effortful thinking.
-2. Explain the three stages every trained skill passes through, and identify which stage you are in.
-3. Use the Automatic Fusion Trigger to initiate the Core Loop instinctively.
-4. Recognize the practical signs that NeuralFusion is becoming automatic in daily life.
-5. Commit to a lifetime maintenance protocol for the skill.
-
-WHY THIS LESSON MATTERS
-
-Every lesson so far has required deliberate effort: naming a mode, asking an activation question, running the Synthesis Framework step by step, applying a Stabilizer under pressure. This is appropriate for early training, but it is not the end state. Lesson Five completes the arc by training NeuralFusion to operate without conscious effort, the same way an experienced driver no longer thinks through each step of using a clutch.` },
-        { title: `Cognitive Principles & Cognitive Fluency`, body: `PRINCIPLE 1: ELITE PERFORMANCE IS INTEGRATED, NOT EFFORTFUL
-
-High performers across disciplines are rarely distinguished by thinking harder than others in the moment of performance. They are distinguished by thinking in a more integrated way, built through extensive prior deliberate practice.
-
-PRINCIPLE 2: MASTERY IS EFFORT DISAPPEARING, NOT EFFORT INCREASING
-
-A common misconception is that mastery means working harder at a skill indefinitely. In NeuralFusion, mastery is marked by the opposite: the loop that once took ten minutes of deliberate writing now runs in seconds, unnoticed.
-
-COGNITIVE FLUENCY has three defining qualities: fast (the Core Loop completes in seconds), stable (clarity holds under pressure without conscious stabilization steps), and adaptive (the loop applies itself automatically to whatever is in front of you).` },
-        { title: `From Skill to Instinct`, body: `Every trainable skill, physical or cognitive, passes through the same three stages:
-
-STAGE 1, CONSCIOUS CONTROL: Slow and effortful. Every step of the Core Loop must be deliberately walked through, usually in writing.
-
-STAGE 2, STRUCTURED PRACTICE: Consistent and deliberate. The steps are familiar but still require attention to execute correctly.
-
-STAGE 3, AUTOMATIC EXECUTION: Fast and natural. The Core Loop runs without conscious step-by-step effort.
-
-Lessons One through Four operate primarily in Stages One and Two. Lesson Five initiates Stage Three.` },
-        { title: `The Automatic Fusion Trigger`, body: `NeuralFusion automation begins with a single internal cue: the word "Fuse."
-
-This single word, used consistently, signals the brain to run the full loop without conscious step-by-step direction:
-
-1. Decompose the situation automatically.
-2. Activate the relevant modes.
-3. Synthesize rapidly.
-4. Stabilize instantly.
-
-With repetition, this becomes reflexive, the same way a practiced athlete no longer consciously thinks through the individual components of a well-trained movement.` },
-        { title: `Living NeuralFusion: Daily Integration`, body: `As automatic integration develops, it shows up as specific, observable changes in daily life rather than as an abstract feeling of "mastery":
-
-· Faster decisions, without a corresponding drop in decision quality.
-· Reduced overthinking, particularly on familiar categories of decision.
-· Calm confidence that does not depend on external validation.
-· Clearer prioritization, especially under competing demands.
-
-The shift in identity is simple but significant: you stop managing your thoughts, and start leading them.
-
-EXAMPLE: An experienced founder is asked a difficult question in an investor meeting with no time to prepare. The word "Fuse" runs silently, and a clear, integrated answer arrives in seconds, the same process from Lesson One, now compressed and unconscious.` },
-        { title: `Guided Practice: Fluency Installation`, body: `EXERCISE: ONE-WORD FUSION (6 MINUTES)
-
-1. Sit calmly for a moment.
-2. Think of a current, real situation you are facing.
-3. Say internally, "Fuse."
-4. Allow the mind to organize itself without forcing a specific structure.
-5. Notice the clarity that emerges, without straining for it.
-
-EXPERT TIP: Repeat this exercise daily. The word itself is not magic; it works because of the extensive practice from Lessons One through Four that it now triggers automatically.` },
-        { title: `Signs of Completion, Mistakes & Success Indicators`, body: `SIGNS OF COMPLETION
-
-· You pause naturally before reacting, without consciously deciding to pause.
-· Decisions feel settled rather than merely made.
-· Mental noise reduces on its own, without needing to run a formal exercise.
-· Confidence feels quiet rather than loud: certain without needing to be forceful.
-
-COMMON MISTAKES
-
-· Expecting fluency to arrive without having genuinely practiced Lessons One through Four.
-· Treating the word "Fuse" as a standalone technique rather than a trigger built on prior training.
-· Abandoning daily practice once fluency begins to appear, causing the skill to fade.
-
-SUCCESS INDICATORS
-
-· You can run a compressed version of the Core Loop in under a minute on a real decision.
-· The word "Fuse" reliably produces a shift toward clarity when used.` },
-        { title: `Final Insight & Lifetime Protocol`, body: `FINAL INSIGHT: You do not control the mind by force; you train it by structure. NeuralFusion is now part of you.
-
-END-OF-LESSON RECAP
-
-· Cognitive fluency is fast, stable, and adaptive thinking that requires no deliberate effort.
-· Every skill passes through Conscious Control, Structured Practice, and Automatic Execution.
-· The word "Fuse" is the trigger that activates the full Core Loop automatically, once trained.
-· Daily integration shows up as faster decisions, reduced overthinking, calm confidence, and clearer priorities.
-
-FINAL ASSIGNMENT: LIFETIME PROTOCOL
-
-1. Use NeuralFusion daily, through the automatic trigger and the underlying loop it activates.
-2. Teach it through behavior, not words; let others notice the change rather than announcing it.
-3. Return to conscious structure whenever clarity fades, rather than assuming fluency is permanent.
-
-This completes the core system of NeuralFusion Level One. "You do not control the mind by force; you train it by structure."` }
-      ]},
-      6: { pages: [
-        { title: `Glossary, Part 1`, body: `NEURALFUSION: The overall trainable cognitive skill system that coordinates the Four Thinking Modes into one controlled process.
-
-COGNITIVE FRAGMENTATION: The default, untrained state of thinking in disconnected pieces (logic without intuition, emotion without reflection) rather than as one coordinated process.
-
-THE FOUR BRAINS: Analytical, Intuitive, Associative, and Reflective, the four natural modes of thought that NeuralFusion trains you to activate and coordinate deliberately.
-
-ANALYTICAL BRAIN: Governs logic, structure, and facts. Best used for decisions, planning, and problem breakdown.
-
-INTUITIVE BRAIN: Governs gut feeling, insight, and pattern recognition. Best used for fast judgment and direction.
-
-ASSOCIATIVE BRAIN: Governs creativity, connection, and idea generation. Best used for expansion and new options.
-
-REFLECTIVE BRAIN: Governs self-awareness, evaluation, and meaning. Best used for learning and long-term perspective.
-
-MODE ACTIVATION SIGNAL: A short internal question used to deliberately switch into a specific mode.` },
-        { title: `Glossary, Part 2`, body: `THE CORE LOOP: The five-stage process, Decompose, Sense, Expand, Reflect, Fuse, that structures every application of NeuralFusion.
-
-SYNTHESIS: Combining the outputs of all four thinking modes into one unified insight. Integration, not compromise.
-
-THE SYNTHESIS FRAMEWORK: The four-step method for synthesis, Extract, Align, Compress, Decide.
-
-STABILIZATION: Locking in a fused conclusion and reducing mental noise, especially under pressure.
-
-THE COMMITMENT LOCK: The discipline of stopping re-analysis once synthesis is complete, converting a decision into stable action.
-
-COGNITIVE ANCHOR: A short internal statement used to lock in synthesis and prevent re-fragmentation under pressure.
-
-TEMPORAL COMPRESSION: A stabilizer that narrows focus to what matters in the next short window of time.
-
-MODE CONTAINMENT: A stabilizer that reduces the influence of an overactive mode without eliminating it.
-
-MENTAL RELAPSE: The return of fragmented thinking after a decision has already been stabilized.
-
-COGNITIVE FLUENCY: The advanced state in which the Core Loop runs quickly, stably, and adaptively without deliberate effort.
-
-THE AUTOMATIC FUSION TRIGGER: The single-word cue ("Fuse") used to activate the full Core Loop automatically, once trained.
-
-MENTAL LEADERSHIP: The core identity shift NeuralFusion aims to produce, from being carried by one's thoughts to consciously directing them.` },
-        { title: `Quick-Reference: The Core Loop & Synthesis Framework`, body: `THE CORE LOOP
-
-1. Decompose: break it into parts.
-2. Sense: notice intuitive impressions and patterns.
-3. Expand: explore alternatives and connect perspectives.
-4. Reflect: examine assumptions and evaluate your reasoning.
-5. Fuse: combine the outputs into one conclusion and hold it steady.
-
-THE SYNTHESIS FRAMEWORK
-
-1. Extract: strongest output from each mode.
-2. Align: check overlaps and contradictions.
-3. Compress: reduce to one core insight.
-4. Decide: commit to a single direction.
-
-THE THREE STABILIZERS
-
-· Cognitive Anchor: a short statement that locks synthesis in place.
-· Temporal Compression: "What matters in the next 10 minutes?"
-· Mode Containment: identify, reduce influence, return authority to synthesis.
-
-THE EMERGENCY RESET
-
-1. Pause. 2. Name the mode you are stuck in. 3. Switch to Reflective. 4. Ask: "What is one thing I can control right now?"` },
-        { title: `Progress Tracker & Practice Schedule`, body: `Use this tracker to record your completion of each lesson's core components: Guided Practice completed, Assignment completed, date, and a personal confidence rating from 1 to 5.
-
-· Lesson 1, Foundation of Integrated Thinking
-· Lesson 2, Mode Activation & Mental Control
-· Lesson 3, Synthesis & Decision Mastery
-· Lesson 4, Stabilization Under Pressure
-· Lesson 5, Automatic Integration & Cognitive Fluency
-
-SUGGESTED SELF-PACED PRACTICE SCHEDULE (INDIVIDUAL PROGRAMME)
-
-The individual programme has five instructional lessons, taken at your own pace. The facilitated institutional programme runs on its own seven-week timetable and is separate from this schedule.
-
-LESSON ONE: Daily mode-naming practice. Complete the First Guided Practice and 24-hour assignment.
-
-LESSON TWO: Daily Switching Drill or a single deliberate mode switch. Rehearse the Emergency Reset once per day.
-
-LESSON THREE: Apply the Full NeuralFusion Cycle to one real decision. Practice the Commitment Lock on smaller daily decisions.
-
-LESSON FOUR: Run the Pressure Simulation on a past event. Apply at least one Stabilizer to a real pressure moment.
-
-LESSON FIVE: Begin using the Automatic Fusion Trigger daily. Shift from written exercises to in-the-moment application.
-
-This schedule is a starting structure, not a fixed rule. If a lesson has not yet produced its Success Indicators, it is more effective to repeat that lesson's practice than to advance.` },
-        { title: `Decision Journal & Reflection Journal Templates`, body: `DECISION JOURNAL TEMPLATE
-
-Use this each time you apply the Full NeuralFusion Cycle or the Synthesis Framework to a real decision.
-
-· Date
-· The Decision (one sentence)
-· Analytical Output: facts and constraints
-· Intuitive Output: strongest gut signal
-· Associative Output: best idea or option
-· Reflective Output: lesson or value at stake
-· Common Theme
-· Final Decision Sentence
-· Commitment Lock Applied? Yes / Not yet
-· Outcome (add later)
-
-REFLECTION JOURNAL TEMPLATE
-
-Use one entry per lesson, or more frequently if useful.
-
-· Lesson / Date
-· What I noticed about my thinking today
-· Which mode I relied on most
-· Which mode I underused
-· One moment I would handle differently now
-· What I want to practice next
-
-Short, honest entries written consistently are more valuable than long, polished entries written occasionally. The Reflection Journal is a training log, not a performance.` },
-        { title: `Cognitive Performance Scorecard`, body: `Use this scorecard monthly to track your own sense of progress across the five core NeuralFusion capacities. Rate each from 1 (Rarely) to 5 (Consistently). This is a self-assessment tool for personal tracking, not a diagnostic or clinical instrument.
-
-· I can name my current mode on request.
-· I can switch deliberately into a specific mode using an activation signal.
-· I can complete a full synthesis and produce a one-sentence decision.
-· I can apply at least one Stabilizer during a real pressure moment.
-· I notice NeuralFusion operating automatically, without deliberate effort.
-
-This scorecard measures your own subjective sense of skill, consistent with how NeuralFusion is designed to be practiced. It is not a psychological assessment and does not diagnose any condition.` },
-        { title: `Mastery Checklist: Level One`, body: `Complete this checklist honestly before considering Level One finished. Every item should reflect something you have actually done, not something you understand conceptually.
-
-· I completed all five lessons in order, including every guided practice.
-· I can name the Four Thinking Modes and describe the risk of overusing each.
-· I can state the five stages of the Core Loop from memory.
-· I can state the four steps of the Synthesis Framework from memory.
-· I have applied the Commitment Lock to a real decision.
-· I can name the three Stabilizers and have used at least one under real pressure.
-· I have used the Automatic Fusion Trigger ("Fuse") in a real, unplanned situation.
-· I have completed at least one full Decision Journal entry.
-· I have completed at least three Reflection Journal entries.
-· I can explain, in my own words, why NeuralFusion is described as a trainable skill rather than a personality trait.` },
-        { title: `Final Level One Assessment`, body: `This assessment is self-graded and reflective by design: NeuralFusion measures applied skill, not memorized theory.
-
-PART A: CONCEPTUAL UNDERSTANDING
-1. In your own words, define cognitive fragmentation and explain how NeuralFusion addresses it.
-2. Name the Four Thinking Modes and describe one overuse risk for each.
-3. Explain the difference between synthesis and compromise.
-4. Explain the difference between stabilization and suppression.
-5. Define cognitive fluency and describe what it feels like in practice.
-
-PART B: APPLIED SKILL
-1. Walk through a real decision using the full Synthesis Framework, and record the resulting one-sentence decision.
-2. Describe a real instance where you used a Stabilizer under genuine pressure, and what happened.
-3. Describe a real instance where the Automatic Fusion Trigger produced clarity without deliberate step-by-step effort.
-
-PART C: SELF-EVALUATION
-1. Which lesson required the most repetition for you, and why?
-2. Which Success Indicators do you meet most confidently? Least confidently?
-3. What is your personal plan for continuing to practice NeuralFusion after completing this curriculum?
-
-There is no passing score. Completion of this assessment in full, honest written form is what qualifies you to proceed toward certification.` },
-        { title: `Certification, Daily Practice & FAQ`, body: `LEVEL ONE CERTIFICATION REQUIREMENTS
-
-1. Completion of all five lessons, including every guided practice and assignment.
-2. A fully completed Mastery Checklist.
-3. A fully completed Final Level One Assessment, in writing.
-4. At least five completed Decision Journal entries, drawn from real decisions.
-5. At least one documented, real-world application of a Stabilizer under genuine pressure.
-
-RECOMMENDED DAILY PRACTICE ROUTINE
-
-· Morning (2–3 min): One deliberate pass through the Core Loop on the day's first meaningful decision.
-· Midday (1 min): A single mode check; pause and name whatever mode is currently active.
-· As needed: Use the Automatic Fusion Trigger ("Fuse") whenever a decision or reaction arises.
-· Under pressure: Apply a Stabilizer as the situation requires.
-· Evening (3–5 min): One Reflection Journal entry, focused on what was noticed rather than what was achieved.
-
-IS NEURALFUSION A FORM OF THERAPY?
-No. NeuralFusion is a cognitive skill training system. It is not a medical, psychological, psychiatric, or therapeutic treatment, and it does not replace professional care. If you are working through a mental health concern, please consult a licensed professional.
-
-HOW LONG DOES LEVEL ONE TAKE?
-Most learners take four to six weeks working through the lessons at the suggested pace. The timeline matters far less than whether each lesson's Success Indicators have genuinely been met before moving on.` }
-      ]},
+      // Lessons 2 to 6 live in the database (lesson_pages) and are returned only with has_feature_access().
     };
 
     // ── Supabase Helpers ──────────────────────────────────────────────
@@ -4585,6 +3964,89 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    //  REQUEST ACCESS MODAL (individual feature access)
+    //  Signed-in users: name and email come from the account. Visitors: name and email only.
+    //  Submits through the submit_feature_access_request database function, never to a payment page.
+    // ═══════════════════════════════════════════════════════════════════
+    function RequestAccessModal({ feature, user, profile, onClose, onSubmitted }) {
+      const E = React.createElement;
+      const authName = (profile && profile.full_name) || (user && user.user_metadata && user.user_metadata.full_name) || '';
+      const [name, setName] = useState(authName);
+      const [email, setEmail] = useState((user && user.email) || '');
+      const [message, setMessage] = useState('');
+      const [busy, setBusy] = useState(false);
+      const [errors, setErrors] = useState({});
+      const [formErr, setFormErr] = useState('');
+      const [done, setDone] = useState(null);
+      const firstRef = React.useRef(null);
+      const dialogRef = React.useRef(null);
+      useEffect(() => { if (authName) setName(n => n || authName); }, [authName]);
+      useEffect(() => {
+        const prev = document.activeElement;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        if (firstRef.current) firstRef.current.focus();
+        const onKey = (e) => {
+          if (e.key === 'Escape') { onClose(); return; }
+          if (e.key !== 'Tab' || !dialogRef.current) return;
+          const f = dialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href]');
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; if (prev && prev.focus) prev.focus(); };
+      }, []);
+
+      const submit = async (ev) => {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (busy) return;
+        const v = NFAccess.validateRequest({ full_name: name, email, message, feature_id: feature.id });
+        setErrors(v.errors); setFormErr('');
+        if (!v.ok) return;
+        setBusy(true);
+        try {
+          const { data, error } = await sb.rpc('submit_feature_access_request', { p_full_name: name.trim(), p_email: email.trim(), p_feature_id: feature.id, p_message: message.trim() || null });
+          if (error) throw error;
+          nfEvent('feature_access_requested', { feature: feature.id });
+          setDone({ duplicate: !!(data && data.duplicate) });
+          onSubmitted(feature.id);
+        } catch (e) { console.error('[request access]', e); setFormErr(NFAccess.rpcErrorMessage(e)); }
+        setBusy(false);
+      };
+
+      const label = { ...mono, fontSize: 11, letterSpacing: 1, color: CP.muted, textTransform: 'uppercase', display: 'block', marginBottom: 6 };
+      const input = (bad) => ({ width: '100%', minHeight: 48, boxSizing: 'border-box', fontSize: 16, padding: '12px 14px', borderRadius: 10, background: '#FFFFFF', color: CP.ink, border: '1px solid ' + (bad ? '#B91C1C' : CP.borderStrong), fontFamily: 'inherit' });
+      const err = (k) => errors[k] ? E('div', { id: 'nf-req-err-' + k, role: 'alert', style: { color: '#B91C1C', fontSize: 12.5, marginTop: 6 } }, errors[k]) : null;
+      const readOnly = !!user;
+
+      return E('div', { style: { position: 'fixed', inset: 0, background: 'rgba(5,12,26,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }, onMouseDown: (e) => { if (e.target === e.currentTarget) onClose(); } },
+        E('div', { ref: dialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'nf-req-title', style: { background: CP.card, border: '1px solid ' + CP.borderStrong, borderRadius: 16, width: '100%', maxWidth: 480, maxHeight: '92vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxSizing: 'border-box' } },
+          E('button', { type: 'button', onClick: onClose, 'aria-label': 'Close', style: { position: 'absolute', top: 10, right: 10, width: 44, height: 44, background: 'none', border: 'none', fontSize: 22, color: CP.muted, cursor: 'pointer', lineHeight: 1 } }, '\u00D7'),
+          done
+            ? E('div', { role: 'status' },
+                E(CPEyebrow, null, 'Request submitted'),
+                E('h2', { id: 'nf-req-title', style: { ...syne, fontSize: 20, fontWeight: 800, color: CP.ink, margin: '0 0 12px', lineHeight: 1.2 } }, done.duplicate ? 'You already have an open request' : 'Thank you. We have your request.'),
+                E('p', { style: { fontSize: 14, color: CP.muted, lineHeight: 1.7, margin: '0 0 24px' } }, 'We will contact you at ' + email.trim() + ' with the next steps for ' + feature.name + '. Access is granted after the payment arrangement is confirmed.'),
+                E(CPButton, { onClick: onClose }, 'Done'))
+            : E('form', { onSubmit: submit, noValidate: true },
+                E(CPEyebrow, null, 'Request access'),
+                E('h2', { id: 'nf-req-title', style: { ...syne, fontSize: 20, fontWeight: 800, color: CP.ink, margin: '0 0 8px', lineHeight: 1.2 } }, feature.name),
+                E('p', { style: { fontSize: 13.5, color: CP.muted, lineHeight: 1.7, margin: '0 0 20px' } }, 'Tell us who you are and we will get back to you with how access works for this feature.'),
+                E('div', { style: { marginBottom: 16 } }, E('label', { htmlFor: 'nf-req-name', style: label }, 'Full name'),
+                  E('input', { id: 'nf-req-name', ref: firstRef, type: 'text', autoComplete: 'name', value: name, onChange: (e) => setName(e.target.value), maxLength: 120, 'aria-invalid': !!errors.full_name, 'aria-describedby': errors.full_name ? 'nf-req-err-full_name' : undefined, style: input(errors.full_name) }), err('full_name')),
+                E('div', { style: { marginBottom: 16 } }, E('label', { htmlFor: 'nf-req-email', style: label }, 'Email address'),
+                  E('input', { id: 'nf-req-email', type: 'email', autoComplete: 'email', value: email, readOnly, onChange: (e) => setEmail(e.target.value), maxLength: 254, 'aria-invalid': !!errors.email, 'aria-describedby': errors.email ? 'nf-req-err-email' : undefined, style: { ...input(errors.email), background: readOnly ? CP.surface : '#FFFFFF' } }), err('email')),
+                E('div', { style: { marginBottom: 16 } }, E('label', { htmlFor: 'nf-req-feature', style: label }, 'Requested feature'),
+                  E('input', { id: 'nf-req-feature', type: 'text', value: feature.name, readOnly: true, style: { ...input(false), background: CP.surface } })),
+                E('div', { style: { marginBottom: 20 } }, E('label', { htmlFor: 'nf-req-msg', style: label }, 'Message (optional)'),
+                  E('textarea', { id: 'nf-req-msg', rows: 3, value: message, onChange: (e) => setMessage(e.target.value), maxLength: 2000, style: { ...input(errors.message), resize: 'vertical', minHeight: 88 } }), err('message')),
+                formErr ? E('div', { role: 'alert', style: { color: '#B91C1C', fontSize: 13.5, marginBottom: 14 } }, formErr) : null,
+                E('button', { type: 'submit', disabled: busy, className: 'nf-cp-btn', style: { ...syne, width: '100%', fontSize: 13.5, fontWeight: 700, padding: '14px 24px', borderRadius: 999, minHeight: 48, cursor: busy ? 'default' : 'pointer', background: CP.gold, color: '#1A1204', border: '1px solid ' + CP.gold, opacity: busy ? 0.6 : 1 } }, busy ? 'Submitting...' : 'Submit Request'))));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
     //  RESULTS (CFI-2.0): four mode bars plus Coordination.
     //  No bands, no total score, no type or dominant-mode label, no "high/low" wording.
     //  Fragmentation is a separate derived measure (cfiFragmentation), shown on its own card.
@@ -5449,18 +4911,23 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
 
     // ── Full Academy homepage (Sections 1–10), rendered above the lesson
     // library when the person is on the Lessons list view. ──────────────
-    function AcademyHome({ setView, user, setShowAuth, cfiResult, cfiHistory = [], lessonProgress, isPro, onStartLesson, onUpgrade }) {
+    function AcademyHome({ setView, user, setShowAuth, cfiResult, cfiHistory = [], lessonProgress, accessCtx, requestsByFeature, onStartLesson, onRequest }) {
       const hasCFI = !!(cfiResult && cfiResult.scores);
       const rec = getAcademyRecommendation(cfiResult, lessonProgress);
       const completedCount = countCompletedLessons(lessonProgress);
       const inProgressLesson = LESSONS.find(l => { const p = lessonProgress[l.id] || 0; return p > 0 && p < 100; });
-      // A lesson is locked when it isn't free and the person isn't Pro.
-      const isLessonLocked = lesson => !!lesson && !lesson.free && !isPro;
-      const LessonCTA = ({ lesson, label }) => isLessonLocked(lesson)
-        ? React.createElement("div", null,
-            React.createElement("div", { style: { display: 'inline-flex', alignItems: 'center', gap: 8, ...mono, fontSize: 10, letterSpacing: 1, color: '#C24545', marginBottom: 14 } }, 'PRO LESSON'),
-            React.createElement("div", null, React.createElement(CPButton, { onClick: onUpgrade }, 'Unlock Lessons 2 to 5')))
-        : React.createElement(CPButton, { onClick: () => onStartLesson(lesson.id) }, label);
+      // Each lesson is checked on its own feature. Completing one lesson never unlocks another.
+      const stateOf = lesson => NFAccess.accessState(accessCtx, NFAccess.featureIdForLesson(lesson.id), requestsByFeature);
+      const isLessonLocked = lesson => !!lesson && stateOf(lesson) !== 'free' && stateOf(lesson) !== 'active';
+      const LessonCTA = ({ lesson, label }) => {
+        const st = stateOf(lesson);
+        if (!isLessonLocked(lesson)) return React.createElement(CPButton, { onClick: () => onStartLesson(lesson.id) }, label);
+        return React.createElement("div", null,
+          React.createElement("div", { style: { display: 'inline-flex', alignItems: 'center', gap: 8, ...mono, fontSize: 10, letterSpacing: 1, color: CP.goldDeep, marginBottom: 14 } }, 'INDIVIDUAL ACCESS'),
+          React.createElement("div", null, (st === 'submitted' || st === 'unavailable')
+            ? React.createElement(CPButton, { variant: 'outline', style: { opacity: 0.7, cursor: 'default' }, onClick: () => {} }, NFAccess.actionLabel(st))
+            : React.createElement(CPButton, { onClick: () => onRequest(lesson.id) }, 'Request Access')));
+      };
       return (
         React.createElement("div", { style: { marginBottom: 56 } },
           React.createElement("div", { style: { marginBottom: 28 } },
@@ -5538,133 +5005,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         assignment: ['Over the next 24 hours, observe when your thinking becomes chaotic.','Pause and ask: Which mode am I stuck in?','Write one short reflection on what you noticed.'],
         next: 'You can now notice which mode is active. Lesson 2 teaches you to choose it.',
       },
-      2: {
-        skill: 'Choosing and switching thinking modes on purpose',
-        introduces: 'What each mode is best for, the risk of overusing it, and the question that switches you into it.',
-        why: 'Lesson 1 taught you to notice the weather. Without a way to change it, awareness alone can become a passive habit: you see you are overthinking, but stay stuck. Mode activation gives you the lever.',
-        outcome: ['Name the best use and overuse risk of each mode', 'Use an activation question to switch modes', 'Run the Emergency Reset from memory', 'Complete the Switching Drill'],
-        stages: [
-          { id:'open', type:'reveal', label:'Opening question', q:'Have you ever noticed you were overthinking, but could not stop?', options:[{t:'Yes, I notice it but stay stuck'},{t:'Sometimes I can break out'},{t:'Not really'}], after:'Noticing is Lesson 1. Moving is Lesson 2. The gap between the two is the skill you are about to practice.' },
-          { id:'scn', type:'reveal', label:'A real situation', intro:'A sales lead has gone quiet after weeks of promising conversation. Your mind keeps replaying every message you sent.', q:'What would break the spiral fastest?', options:[
-            {t:'Keep replaying until I find the mistake', n:'This is Reflective overused: rumination.'},
-            {t:'Ask: What are the facts?', n:'This is the Analytical activation question.'},
-            {t:'Send three different follow-ups right now', n:'This is Intuitive running unchecked: impulsiveness.'}], after:'The default reaction is anxious rumination. The Analytical question interrupts it: the facts are that the deal is delayed, not dead. A question is a switch.' },
-          { id:'cpt', type:'cards', label:'The idea', cards:[
-            {h:'Reaction is the default', b:'Most people do not think, they react. Thoughts arrive through habit, emotion or urgency rather than deliberate selection.'},
-            {h:'Control begins at the point of choice', b:'It begins the moment you choose how to think about the situation, not after the thought has run its course.'},
-            {h:'Reaction is automatic. Activation is chosen.', b:'Every time you pause before a default pattern takes over, you are practicing NeuralFusion.'}] },
-          { id:'exp', type:'explore', label:'Mode toolkit', intro:'For each mode: what it is best for, what goes wrong when it is overused, and the question that switches you into it.', items:'modes2' },
-          { id:'ord', type:'order', label:'The Emergency Reset', intro:'When thoughts feel overwhelming, use this four-step reset. Tap the steps in order.', items:['Pause','Name the mode you are stuck in','Switch deliberately to Reflective mode','Ask: What is one thing I can control right now?'], done:'Correct. Naming the mode creates the separation you need to switch out of it. Use it early, not at peak overload.' },
-          { id:'gp', type:'guided', label:'Guided practice', intro:'The Switching Drill: about 60 seconds in each mode on the same neutral topic, for example your day so far. The goal is the felt texture of each mode, not the content.', example:'Example topic: my day so far. Analytical: two meetings, one deadline moved. Intuitive: the deadline change bothers me more than it should. Associative: this is like the project last spring. Reflective: I do better when I ask for clarity early.', steps:[
-            {label:'Choose a topic', prompt:'Pick a neutral topic, for example your day so far.'},
-            {label:'Analytical', prompt:'About 60 seconds: facts only.'},
-            {label:'Intuitive', prompt:'About 60 seconds: your gut response.'},
-            {label:'Associative', prompt:'About 60 seconds: ideas and connections.'},
-            {label:'Reflective', prompt:'About 60 seconds: meaning or lesson.'},
-            {label:'Texture', prompt:'How did each mode feel different from the inside?'}] },
-          { id:'app', type:'apply', label:'Apply it to your life', prompt:'Recall the last time you felt stuck in a thought loop. Which mode were you likely overusing? Which activation question would you use next time?' },
-          { id:'ref', type:'reflect', label:'Reflection', prompts:['What is your default mode, and in which situations does it serve you least well?','Which activation question was hardest to use naturally? What made it difficult?','Describe a moment this week when the Emergency Reset would have helped.'] },
-        ],
-        insight: 'Reaction is automatic. Activation is chosen. Mental freedom is the ability to switch your thoughts, not escape them.',
-        recap: ['Control begins at the point of choice.','Each mode has a best use and a risk when overused: rigidity, impulsiveness, distraction or rumination.','Each mode has an activation question that switches you into it.','The Emergency Reset interrupts overload in under a minute.'],
-        assignment: ['Over the next 48 hours, identify your default mode in three separate situations.','Practice switching mode deliberately at least once per day.','Write one sentence on what changed as a result.'],
-        next: 'You can now choose a mode. Lesson 3 teaches you to combine all four into one decision.',
-      },
-      3: {
-        skill: 'Turning four mode outputs into one decision',
-        introduces: 'The Synthesis Framework (Extract, Align, Compress, Decide) and the Commitment Lock.',
-        why: 'Most people are not short on information or ideas. They are short on a reliable method for integrating them. This is where separate skills become one usable decision.',
-        outcome: ['Produce four distinct mode outputs for one decision', 'Run Extract, Align, Compress, Decide', 'Write a one-sentence decision', 'Use the Commitment Lock'],
-        stages: [
-          { id:'open', type:'reveal', label:'Opening question', q:'When you have several good options, what usually happens?', options:[{t:'I go back and forth for a long time'},{t:'I choose quickly, then doubt it'},{t:'I wait until something forces my hand'}], after:'In each case the modes are arguing rather than cooperating. Decisions fail from fragmentation, not from a lack of intelligence.' },
-          { id:'scn', type:'reveal', label:'A real situation', intro:'A founder is deciding whether to enter a new market. Analytical finds strong demand data. Intuitive feels hesitation about timing. Associative suggests a phased entry. Reflective worries about spreading focus too thin.', q:'Which output should win?', options:[{t:'Analytical: the data is strong', n:'The data matters, but it is one advisor.'},{t:'Intuitive: trust the hesitation', n:'The hesitation matters, but it is one advisor.'},{t:'None should win outright', n:'Right. The modes are advisors, not rulers.'}], after:'Align: the hesitation and the focus concern point the same direction. Compress: enter, but only through the phased option. Decide: a limited pilot rather than a full launch. Every mode contributed, none dominated.' },
-          { id:'cpt', type:'cards', label:'The idea', cards:[
-            {h:'Synthesis is integration', b:'Every mode contributes, none dominates, one conclusion emerges.'},
-            {h:'Clarity is compression', b:'The framework forces several valid inputs down into one usable conclusion.'},
-            {h:'The Commitment Lock', b:'Once synthesis is complete, re-analysis stops and action begins, even if only a small first step. It trains decisiveness, not stubbornness.'}] },
-          { id:'exp', type:'explore', label:'The Synthesis Framework', intro:'Tap each step to see what it asks of you.', items:[
-            {h:'1. Extract', b:'Identify the single strongest output from each of the four thinking modes.'},
-            {h:'2. Align', b:'Check the four outputs for overlap and for direct contradiction. Disagreement is information, not a problem to eliminate.'},
-            {h:'3. Compress', b:'Reduce the aligned outputs into one core insight.'},
-            {h:'4. Decide', b:'Commit mentally to a single direction based on that insight.'}] },
-          { id:'ord', type:'order', label:'Build the sequence', intro:'Tap the four synthesis steps in their strict order.', items:['Extract','Align','Compress','Decide'], done:'Correct. Most people jump to compression too early. Extract all four outputs first.' },
-          { id:'gp', type:'guided', label:'Guided practice', intro:'The Full NeuralFusion Cycle: about 10 minutes, one real decision, one direction.', example:'Example decision: whether to accept a freelance project. Analytical: pays well, overlaps my exam week. Intuitive: excitement and dread together. Associative: start after exams, or take half the scope. Reflective: I value finishing what I start. Common theme: timing. Decision: I will accept it with a start date after exams.', steps:[
-            {label:'The decision', prompt:'Choose a real decision you are currently facing and describe it.'},
-            {label:'Analytical output', prompt:'Facts and constraints.'},
-            {label:'Intuitive output', prompt:'Your strongest gut signal.'},
-            {label:'Associative output', prompt:'Your best idea or option.'},
-            {label:'Reflective output', prompt:'The lesson or value at stake.'},
-            {label:'Common theme', prompt:'What do the four outputs share?'},
-            {label:'Your decision', prompt:'Write your decision as a single sentence. Then read it aloud, slowly.'}] },
-          { id:'app', type:'apply', label:'Apply it to your life', prompt:'Which real decision will you run through the Synthesis Framework, and what small first step will you take once you decide?' },
-          { id:'ref', type:'reflect', label:'Reflection', prompts:['What did the moment of compression feel like during your practice?','Where do you tend to break the Commitment Lock by re-analyzing after deciding?','Describe a past decision where one mode clearly dominated the others.'] },
-        ],
-        insight: 'Clarity is not finding the right answer; it is unifying the mind. NeuralFusion makes clarity repeatable.',
-        recap: ['Decisions fail from fragmentation, not from a lack of intelligence.','The Synthesis Framework runs Extract, Align, Compress, Decide.','The Commitment Lock stops re-analysis once synthesis is complete.','Doubt after a decision usually means a mode is reactivating, not that the decision was wrong.'],
-        assignment: ['Over the next 72 hours, apply the full Synthesis Framework to one real decision.','Act on it.','Record what changed, emotionally and mentally, after acting.'],
-        next: 'You can now reach a clear decision in calm conditions. Lesson 4 trains that clarity to survive pressure.',
-      },
-      4: {
-        skill: 'Holding a fused conclusion under pressure',
-        introduces: 'Stabilization and the three Stabilizers: Cognitive Anchor, Temporal Compression, Mode Containment.',
-        why: 'Lessons 1 to 3 build clarity in calm conditions. Real decisions happen under urgency and emotion, which is exactly when fused thinking is most likely to collapse.',
-        outcome: ['Name your default pressure response', 'Use the three Stabilizers', 'Run the relapse prevention protocol', 'Rehearse a stabilizer on a past event'],
-        stages: [
-          { id:'open', type:'reveal', label:'Opening question', q:'When pressure rises, what changes first for you?', options:[{t:'My emotions take over'},{t:'My attention narrows'},{t:'One way of thinking dominates'}], after:'Those are the three common responses: emotional hijacking, narrow attention and mode dominance. Under pressure the brain shifts toward survival prioritization. That is normal biology, not personal failure.' },
-          { id:'scn', type:'reveal', label:'A real situation', intro:'A founder receives an unexpectedly aggressive counteroffer minutes before a call.', q:'Which response is a stabilizer rather than an attempt to fight the pressure?', options:[{t:'Tell myself to stop feeling anxious', n:'That is suppression, which stabilization is not.'},{t:'Say: I already know my walk-away terms', n:'That is a Cognitive Anchor: it points to a completed synthesis.'},{t:'Reopen the whole analysis from scratch', n:'That is relapse into fragmented thinking.'}], after:'The anchor locks the earlier decision. Temporal Compression then narrows focus: what matters in the next 10 minutes is staying calm on the call. Containment names the flare of urgency and sets it back to one advisor among four.' },
-          { id:'cpt', type:'cards', label:'The idea', cards:[
-            {h:'Pressure is not the enemy', b:'Instability is. NeuralFusion does not fight pressure. It absorbs and stabilizes it.'},
-            {h:'Containment, not suppression', b:'Stabilization means holding one fused conclusion while emotion or urgency is present, without letting either take over.'},
-            {h:'What stable feels like', b:'Calm but alert, focused but flexible, certain without aggression.'}] },
-          { id:'exp', type:'explore', label:'The three Stabilizers', intro:'Tap each Stabilizer.', items:[
-            {h:'Cognitive Anchor', b:'A short internal statement that locks in a completed synthesis, such as "This is my decision" or "I have already fused this." It must refer to a real synthesis, not be empty self-talk.'},
-            {h:'Temporal Compression', b:'Pressure makes distant consequences feel as urgent as immediate ones. Ask: "What matters in the next 10 minutes?" to narrow the decision to what is actionable now.'},
-            {h:'Mode Containment', b:'When one mode flares up, most often emotion, do not eliminate it. Identify it, reduce its influence on this decision, and return authority to the completed synthesis.'}] },
-          { id:'ord', type:'order', label:'Relapse prevention', intro:'Relapse is normal and reversible. Tap the protocol steps in order.', items:['Recognize the trigger that caused the relapse','Re-state the fused conclusion you had already reached','Take one action aligned with that conclusion, however small'], done:'Correct. Action stabilizes thought. A small aligned action beats analyzing why the relapse happened.' },
-          { id:'gp', type:'guided', label:'Guided practice', intro:'Pressure Simulation, about 8 minutes. Rehearsing on a past event trains the same pathway as using it live, with none of the cost of getting it wrong.', example:'Example. Moment: a manager criticized my report in a meeting. Dominant mode: Intuitive, an emotional flare. Anchor: I wrote this carefully and can respond after the meeting. Next 10 minutes: listen and ask one clarifying question. Tension: lower than in my memory of it.', steps:[
-            {label:'The moment', prompt:'Recall a recent stressful moment in specific detail.'},
-            {label:'Dominant mode', prompt:'Which mode was dominant at the time?'},
-            {label:'Cognitive Anchor', prompt:'Write one anchor you could have used.'},
-            {label:'Temporal Compression', prompt:'What actually mattered in the next 10 minutes?'},
-            {label:'Notice', prompt:'How does the tension compare to your memory of the original moment?'}] },
-          { id:'app', type:'apply', label:'Apply it to your life', prompt:'Which upcoming situation is likely to put you under pressure, and which Stabilizer will you use? Avoid confidential or highly personal details.' },
-          { id:'ref', type:'reflect', label:'Reflection', prompts:['What is your default pressure response?','Which of the three Stabilizers feels most natural, and which feels hardest?','Describe a recent relapse into fragmented thinking after a decision felt settled.'] },
-        ],
-        insight: 'Mental mastery is not calm thinking; it is stable thinking. NeuralFusion creates stability that survives pressure, rather than clarity that only works when conditions are ideal.',
-        recap: ['Pressure triggers emotional hijacking, narrow attention and mode dominance in an untrained mind.','Stabilization is containment, not suppression.','The three Stabilizers are the Cognitive Anchor, Temporal Compression and Mode Containment.','Relapse is reversible through recognition, re-statement and one aligned action.'],
-        assignment: ['Over the next 72 hours, apply stabilization during one real stressful event.','Use at least one of the three Stabilizers deliberately.','Record the outcome, including what worked and what did not.'],
-        next: 'Your clarity can now hold under pressure. Lesson 5 turns this deliberate effort into fluency.',
-      },
-      5: {
-        skill: 'Running the Core Loop automatically',
-        introduces: 'Cognitive fluency, the three stages from skill to instinct, and the Automatic Fusion Trigger.',
-        why: 'Every lesson so far required deliberate effort. That is right for early training but it is not the end state. Lesson 5 trains NeuralFusion to run without conscious effort, like an experienced driver who no longer thinks about the clutch.',
-        outcome: ['Describe the three stages of skill development', 'Use the word Fuse as a trained trigger', 'Run a compressed Core Loop on a real situation', 'Set up daily integration'],
-        stages: [
-          { id:'open', type:'reveal', label:'Opening question', q:'Think of a skill you do without thinking. How did it feel when you first learned it?', options:[{t:'Slow and effortful'},{t:'Confusing at first'},{t:'I cannot remember'}], after:'Every trainable skill, physical or cognitive, passes through the same stages. The loop that took ten minutes of writing in Lesson 1 can eventually run in seconds.' },
-          { id:'scn', type:'reveal', label:'A real situation', intro:'An experienced founder is asked a difficult question in an investor meeting with no time to prepare.', q:'What makes a clear answer possible in seconds?', options:[{t:'Natural talent for thinking fast', n:'Talent is not the explanation in NeuralFusion.'},{t:'Extensive practice that a single cue now triggers', n:'Yes. The word Fuse runs the loop silently.'},{t:'Skipping the structure entirely', n:'The structure still runs. It has become unconscious.'}], after:'The same process from Lesson 1, now compressed and unconscious. The word is not magic. It works because of the practice behind it.' },
-          { id:'cpt', type:'cards', label:'The idea', cards:[
-            {h:'Cognitive fluency', b:'Thinking that is fast (the loop completes in seconds), stable (clarity holds under pressure) and adaptive (it applies itself to whatever is in front of you).'},
-            {h:'Mastery looks like less effort', b:'Not harder work indefinitely. The loop runs unnoticed.'},
-            {h:'Daily integration', b:'Faster decisions without a drop in quality, less overthinking, calm confidence, clearer priorities.'}] },
-          { id:'exp', type:'explore', label:'From skill to instinct', intro:'Tap each stage. Lessons 1 to 4 sit mainly in Stages 1 and 2. This lesson starts Stage 3.', items:[
-            {h:'Stage 1: Conscious Control', b:'Slow and effortful. Every step of the Core Loop is walked through deliberately, usually in writing.'},
-            {h:'Stage 2: Structured Practice', b:'Consistent and deliberate. The steps are familiar but still need attention.'},
-            {h:'Stage 3: Automatic Execution', b:'Fast and natural. The Core Loop runs without step-by-step effort.'}] },
-          { id:'ord', type:'order', label:'The Automatic Fusion Trigger', intro:'When you say "Fuse", the full loop runs. Tap what it does, in order.', items:['Decompose the situation automatically','Activate the relevant modes','Synthesize rapidly','Stabilize instantly'], done:'Correct. With repetition this becomes reflexive.' },
-          { id:'gp', type:'guided', label:'Guided practice', intro:'One-Word Fusion, about 6 minutes. Sit calmly, think of a real situation, say "Fuse" internally, and let your mind organize itself without forcing structure.', example:'Example situation: whether to reply to a difficult email today. After "Fuse": facts are clear, my gut says reply briefly, an alternative is to call, what matters is staying respectful. Result: send three calm sentences this afternoon.', steps:[
-            {label:'The situation', prompt:'Describe a current, real situation you are facing.'},
-            {label:'After "Fuse"', prompt:'Say "Fuse" internally and wait. What organized itself?'},
-            {label:'Clarity', prompt:'What clarity emerged, without straining for it?'},
-            {label:'Next step', prompt:'What is the next small action?'}] },
-          { id:'app', type:'apply', label:'Apply it to your life', prompt:'Where in your day will you use the Fuse trigger first? Name the situation and when it usually happens.' },
-          { id:'ref', type:'reflect', label:'Reflection', prompts:['Which of the four signs of completion do you already notice, and which not yet?','When does your clarity fade, and what structure will you return to then?'] },
-        ],
-        insight: 'You do not control the mind by force; you train it by structure.',
-        recap: ['Cognitive fluency is fast, stable and adaptive thinking that needs no deliberate effort.','Every skill passes through Conscious Control, Structured Practice and Automatic Execution.','Fuse is a trigger that activates the full Core Loop, once trained.','Return to conscious structure whenever clarity fades.'],
-        assignment: ['Use NeuralFusion daily through the automatic trigger and the loop beneath it.','Teach it through behavior, not words.','Return to conscious structure whenever clarity fades, rather than assuming fluency is permanent.'],
-        next: 'This completes the core system of NeuralFusion Level One. Keep practicing in your Decision Room and weekly challenges.',
-      },
+      // Journeys for Lessons 2 to 5 live in the database (lesson_journeys) and are returned only with has_feature_access().
     };
 
     const nfJourneyItems = (it) => it === 'modes'
@@ -5720,7 +5061,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
 
     function LessonJourney({ lesson, user, lessonProgress, onProgress, onExit, onSignIn, onNext }) {
       const E = React.createElement;
-      const cfg = NF_JOURNEY[lesson.id];
+      const cfg = NF_JOURNEY[lesson.id] || NF_JOURNEY_REMOTE[lesson.id];
       const li = LESSONS.findIndex(l => l.id === lesson.id);
       const stages = [{ id: 'orient', type: 'orient', label: 'Where you are' }].concat(cfg.stages, [{ id: 'done', type: 'complete', label: 'Complete' }]);
       const [pos, setPos] = useState(0);
@@ -5901,11 +5242,11 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             pos < stages.length - 1 && E('button', { type: 'button', onClick: () => go(pos + 1), style: { ...navBtn, border: 'none', background: CP.gold, color: CP.ink, flex: 1, maxWidth: 240 } }, 'Continue \u2192'))));
     }
 
-    function LessonsView({ setView, user, session, paystackKey, setShowAuth, isPro, setIsPro, cfiResult, cfiHistory, lessonProgress, setLessonProgress, proPrice = 600000 }) {
+    function LessonsView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonProgress, setLessonProgress, accessCtx, requestsByFeature, openRequestModal, refreshAccess }) {
       const [activeLesson, setActiveLesson] = useState(null);
       const [page, setPage] = useState(0);
-      const [paystackLoading, setPaystackLoading] = useState(false);
-      const paystackHandlerRef = React.useRef(null);
+      const [opening, setOpening] = useState(null);
+      const [openErr, setOpenErr] = useState('');
       useEffect(() => {
         if (activeLesson == null) return;
         if (!LESSONS.some(l => l.id === activeLesson)) { nfEvent('resource_opened', { resource: activeLesson }); return; }
@@ -5913,91 +5254,49 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         if (!Object.keys(lessonProgress || {}).some(k => lessonProgress[k] > 0)) nfEvent('first_lesson_started', {});
       }, [activeLesson]);
 
-      // Load Paystack script dynamically then open popup
-      const loadPaystackScript = () => new Promise((resolve, reject) => {
-        if (typeof PaystackPop !== 'undefined') { resolve(); return; }
-        const s = document.createElement('script');
-        s.src = 'https://js.paystack.co/v1/inline.js';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-
-      // Server-side verification. The edge function checks the amount, currency,
-      // owner and one-time use of the reference before granting Pro.
-      const verifyProPayment = async (reference) => {
-        const pendingKey = 'nf_pending_ref';
-        const fail = (detail) => {
-          try { localStorage.setItem(pendingKey, reference); } catch(_) {}
-          nfNotify('Payment received but not confirmed yet. ' + detail + ' Reference: ' + reference + '. Tap Retry, or contact support with this reference.', {
-            type: 'error', sticky: true, actionLabel: 'Retry', onAction: () => verifyProPayment(reference),
-          });
-        };
+      // Opens a lesson only after the database confirms access. Restricted text is fetched here, on demand,
+      // and the database returns nothing for a person without that feature's access.
+      const openLesson = async (id) => {
+        const fid = NFAccess.featureIdForLesson(id);
+        setOpenErr('');
+        if (!NFAccess.hasFeatureAccess(accessCtx, fid)) { openRequestModal(fid); return; }
+        if (id === 1) { setActiveLesson(1); setPage(0); return; }
+        setOpening(id);
         try {
-          let token = session?.access_token;
-          try { const { data: cur } = await sb.auth.getSession(); token = cur?.session?.access_token || token; } catch(_) {}
-          const res = await fetch(SUPABASE_URL + '/functions/v1/verify-payment', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ reference, plan: 'pro' }),
-          });
-          let data = {};
-          try { data = await res.json(); } catch(_) {}
-          if (res.ok && data.success) {
-            try { localStorage.removeItem(pendingKey); } catch(_) {}
-            setIsPro(true);
-            nfEvent('subscription_converted', { plan: 'pro' });
-            nfNotify('Payment confirmed. Pro is now active.', { type: 'success' });
-          } else {
-            console.error('[verify-payment]', res.status, data);
-            fail(data && data.error ? String(data.error) + '.' : 'Verification did not succeed.');
-          }
-        } catch(e) {
-          console.error('[verify-payment]', e);
-          fail('Network error during verification.');
+          const wantsJourney = LESSONS.some(l => l.id === id);
+          const [j, p] = await Promise.all([
+            wantsJourney ? sb.from('lesson_journeys').select('config').eq('lesson_id', id).maybeSingle() : Promise.resolve({ data: null, error: null }),
+            sb.from('lesson_pages').select('page_index,title,body').eq('lesson_id', id).order('page_index', { ascending: true }),
+          ]);
+          if (j.error || p.error) throw (j.error || p.error);
+          if (j.data && j.data.config) NF_JOURNEY_REMOTE[id] = j.data.config;
+          if (p.data && p.data.length) LESSON_CONTENT_REMOTE[id] = { pages: p.data.map(r => ({ title: r.title, body: r.body })) };
+          if (!NF_JOURNEY_REMOTE[id] && !LESSON_CONTENT_REMOTE[id]) {
+            setOpenErr('This content is not available on your account. If you were given access recently, refresh the page.');
+            if (refreshAccess) refreshAccess();
+          } else { setActiveLesson(id); setPage(0); }
+        } catch (e) {
+          console.error('[open lesson]', e);
+          setOpenErr('We could not load this lesson. Check your connection and try again.');
         }
-      };
-
-      const handleProPayment = () => {
-        if (!user) { setShowAuth(true); return; }
-        const PAYSTACK_KEY = paystackKey || 'pk_live_dfa71eca29f942cadc337cb8e41834857e2b129b';
-        setPaystackLoading(true);
-        loadPaystackScript().then(() => {
-          const handler = PaystackPop.setup({
-            key: PAYSTACK_KEY,
-            email: user.email,
-            amount: proPrice,
-            currency: 'NGN',
-            ref: 'nf_pro_' + Date.now() + '_' + user.id.slice(0, 8),
-            metadata: { user_id: user.id, plan: 'pro' },
-            onSuccess: async (transaction) => {
-              setPaystackLoading(false);
-              await verifyProPayment(transaction.reference);
-            },
-            onCancel: () => { setPaystackLoading(false); },
-          });
-          handler.openIframe();
-        }).catch(() => {
-          setPaystackLoading(false);
-          nfNotify('Could not load the payment system. Check your connection and try again.', { type: 'error' });
-        });
+        setOpening(null);
       };
 
       const levelColors = { Foundation:C.cyan, Intermediate:'#FFD76A', Advanced:'#E8B931', Mastery:'#FFD76A', Reference:'#4CF7C0' };
 
-      if (activeLesson && NF_JOURNEY[activeLesson] && LESSONS.some(l => l.id === activeLesson)) {
+      if (activeLesson && (NF_JOURNEY[activeLesson] || NF_JOURNEY_REMOTE[activeLesson]) && LESSONS.some(l => l.id === activeLesson)) {
         const jl = LESSONS.find(l => l.id === activeLesson);
         return React.createElement(LessonJourney, { key: activeLesson, lesson: jl, user, lessonProgress,
           onProgress: (id, pp) => setLessonProgress(prev => ({ ...prev, [id]: pp })),
           onExit: () => { setActiveLesson(null); setPage(0); },
           onSignIn: () => setShowAuth(true),
-          onNext: (id) => { const nl = LESSONS.find(l => l.id === id); if (nl && (nl.free || isPro)) { setActiveLesson(id); } else { setActiveLesson(null); handleProPayment(); } } });
+          onNext: (id) => { setActiveLesson(null); openLesson(id); } });
       }
 
       if (activeLesson) {
         const isResource = !LESSONS.some(l=>l.id===activeLesson);
         const lesson = LESSONS.find(l=>l.id===activeLesson) || RESOURCES.find(l=>l.id===activeLesson);
-        const content = LESSON_CONTENT[activeLesson];
+        const content = LESSON_CONTENT[activeLesson] || LESSON_CONTENT_REMOTE[activeLesson];
         const pageData = content.pages[page];
         const isLast = page === content.pages.length-1;
         const col = levelColors[lesson.level] || C.cyan;
@@ -6050,9 +5349,12 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         React.createElement("div", {style: { paddingTop:80, paddingBottom:100, background:CP.bg }},
           React.createElement("div", {style: { maxWidth:1200, margin:'0 auto', padding:'40px 24px' }},
 
-            React.createElement(AcademyHome, { setView, user, setShowAuth, cfiResult, cfiHistory, lessonProgress, isPro,
-              onStartLesson: (id) => { const l = LESSONS.find(x=>x.id===id); if (l && (l.free || isPro)) { setActiveLesson(id); setPage(0); } },
-              onUpgrade: handleProPayment }),
+            React.createElement(AcademyHome, { setView, user, setShowAuth, cfiResult, cfiHistory, lessonProgress, accessCtx, requestsByFeature,
+              onStartLesson: (id) => openLesson(id),
+              onRequest: (id) => openRequestModal(NFAccess.featureIdForLesson(id)) }),
+
+            opening != null && React.createElement("div", { role: "status", style: { fontSize: 14, color: CP.muted, marginBottom: 16 } }, 'Opening lesson...'),
+            openErr && React.createElement("div", { role: "alert", style: { fontSize: 14, color: '#B91C1C', marginBottom: 16 } }, openErr),
 
             React.createElement(CPEyebrow, null, 'All lessons'),
             React.createElement("h2", {style: { ...syne, fontSize:'clamp(18px,4vw,24px)', fontWeight:800, color:CP.ink, marginBottom:16, lineHeight:1.15 }}, 'Your lessons'),
@@ -6064,28 +5366,39 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                 React.createElement("div", {style: { display:'flex', flexDirection:'column', gap:14 }}, cat.items.map((lesson) => {
                   const col = levelColors[lesson.level] || CP.gold;
                   const prog = lessonProgress[lesson.id] || 0;
-                  const isLocked = !lesson.free && !isPro;
+                  const fid = NFAccess.featureIdForLesson(lesson.id);
+                  const st = NFAccess.accessState(accessCtx, fid, requestsByFeature);
+                  const feat = accessCtx.features[fid] || {};
+                  const isLocked = st !== 'free' && st !== 'active';
+                  const pending = st === 'submitted' || st === 'unavailable';
                   const idx = LESSONS.findIndex(l => l.id === lesson.id);
+                  const priceNote = (feat.price_mode === 'priced' && feat.show_price) ? NFAccess.formatPrice(feat) : 'Access available individually.';
+                  const go = () => { if (st === 'request') openRequestModal(fid); else if (!isLocked) openLesson(lesson.id); };
+                  const pill = (color, text) => React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color, padding:'3px 8px', border:`1px solid ${color}55`, borderRadius:2 }}, text);
                   return (
                     React.createElement(CPCard, {key: lesson.id, style: {
                       padding:'24px 26px', position:'relative', overflow:'hidden',
-                      opacity: isLocked ? 0.65 : 1, cursor: isLocked ? 'default' : 'pointer',
-                    }, onClick: ()=>{ if(!isLocked){ setActiveLesson(lesson.id); setPage(0); } }},
+                      opacity: pending ? 0.85 : 1, cursor: pending ? 'default' : 'pointer',
+                    }, onClick: go},
                       React.createElement("div", {style: { position:'absolute', top:0, left:0, width:3, height:'100%', background:prog===100?'#3E7CA6':prog>0?col:CP.border }}),
                       React.createElement("div", {style: { display:'grid', gridTemplateColumns:'auto 1fr auto', gap:20, alignItems:'center' }},
                         React.createElement("div", {style: { ...syne, fontSize:13, fontWeight:800, color:CP.faint }}, String(idx+1).padStart(2,'0')),
                         React.createElement("div", null,
                           React.createElement("div", {style: { display:'flex', gap:8, marginBottom:10, flexWrap:'wrap' }},
-                            React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:col, padding:'3px 8px', border:`1px solid ${col}55`, borderRadius:2 }}, lesson.level.toUpperCase()),
-                            React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:CP.muted, padding:'3px 8px', border:`1px solid ${CP.border}`, borderRadius:2 }}, lesson.duration.toUpperCase()),
-                            lesson.free && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#3E7CA6', padding:'3px 8px', border:'1px solid #3E7CA655', borderRadius:2 }}, 'Free'),
-                            isLocked && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#C24545', padding:'3px 8px', border:'1px solid #C2454555', borderRadius:2 }}, 'Pro required'),
-                            prog===100 && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#3E7CA6', padding:'3px 8px', border:'1px solid #3E7CA655', borderRadius:2 }}, '✓ Complete')
+                            pill(col, lesson.level.toUpperCase()),
+                            pill(CP.muted, lesson.duration.toUpperCase()),
+                            st === 'free' && pill('#3E7CA6', 'Free'),
+                            st === 'active' && pill('#3E7CA6', 'Access active'),
+                            isLocked && pill(CP.goldDeep, 'Individual access'),
+                            prog===100 && pill('#3E7CA6', '\u2713 Complete')
                           ),
                           React.createElement("div", {style: { ...syne, fontSize:13.5, fontWeight:700, color:CP.ink, marginBottom:6 }}, lesson.title),
-                          React.createElement("div", {style: { fontSize:12.5, color:CP.muted }}, lesson.sub)
+                          React.createElement("div", {style: { fontSize:12.5, color:CP.muted }}, lesson.sub),
+                          isLocked && React.createElement("div", {style: { fontSize:12.5, color:CP.faint, marginTop:10 }}, priceNote),
+                          (isLocked || st === 'active') && React.createElement("div", {style: { marginTop:14 }},
+                            React.createElement(CPButton, { variant: pending ? 'outline' : 'primary', style: { minHeight:44, padding:'11px 20px', ...(pending ? { cursor:'default', opacity:0.75 } : {}) }, onClick: (e) => { e.stopPropagation(); if (pending) return; go(); } }, NFAccess.actionLabel(st)))
                         ),
-                        React.createElement("div", {style: { ...mono, fontSize:14, color:CP.faint }}, isLocked ? '⊘' : prog===100 ? '✓' : '→')
+                        React.createElement("div", {style: { ...mono, fontSize:14, color:CP.faint }}, isLocked ? '\u2298' : prog===100 ? '\u2713' : '\u2192')
                       ),
                       prog>0 && prog<100 && React.createElement("div", {style: { marginTop:14, height:4, background:CP.goldTint, borderRadius:2, overflow:'hidden' }},
                         React.createElement("div", {style: { width:`${prog}%`, height:'100%', background:col, borderRadius:2 }}))
@@ -6096,25 +5409,36 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             )),
 
             React.createElement("div", {style: { marginTop:40 }}, React.createElement(CPEyebrow, null, 'Supplementary Learning Resources')),
-            React.createElement("p", {style: { fontSize:14, color:CP.muted, maxWidth:620, lineHeight:1.8, marginBottom:20 }}, 'Reference material to use alongside the lessons: ' + NF_SPEC.resourceListing.join(', ') + '. These are resources, not lessons, and they are not part of lesson progress. Included with Pro access.'),
+            React.createElement("p", {style: { fontSize:14, color:CP.muted, maxWidth:620, lineHeight:1.8, marginBottom:20 }}, 'Reference material to use alongside the lessons: ' + NF_SPEC.resourceListing.join(', ') + '. These are resources, not lessons, and they are not part of lesson progress. Available individually.'),
             RESOURCES.map(r => {
-              const locked = !r.free && !isPro;
-              return React.createElement(CPCard, {key: r.id, style: { padding:'24px 26px', marginBottom:14, opacity: locked ? 0.65 : 1, cursor: locked ? 'default' : 'pointer' }, onClick: () => { if (!locked) { setActiveLesson(r.id); setPage(0); } }},
+              const fid = NFAccess.featureIdForLesson(r.id);
+              const st = NFAccess.accessState(accessCtx, fid, requestsByFeature);
+              const locked = st !== 'free' && st !== 'active';
+              const pending = st === 'submitted' || st === 'unavailable';
+              const go = () => { if (st === 'request') openRequestModal(fid); else if (!locked) openLesson(r.id); };
+              return React.createElement(CPCard, {key: r.id, style: { padding:'24px 26px', marginBottom:14, opacity: pending ? 0.85 : 1, cursor: pending ? 'default' : 'pointer' }, onClick: go},
                 React.createElement("div", {style: { display:'flex', gap:8, marginBottom:10, flexWrap:'wrap' }},
                   React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#4CF7C0', padding:'3px 8px', border:'1px solid #4CF7C055', borderRadius:2 }}, 'RESOURCE'),
-                  locked && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#C24545', padding:'3px 8px', border:'1px solid #C2454555', borderRadius:2 }}, 'Pro required')),
+                  locked && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:CP.goldDeep, padding:'3px 8px', border:`1px solid ${CP.goldDeep}55`, borderRadius:2 }}, 'Individual access'),
+                  st === 'active' && React.createElement("div", {style: { ...mono, fontSize:10, letterSpacing:1, color:'#3E7CA6', padding:'3px 8px', border:'1px solid #3E7CA655', borderRadius:2 }}, 'Access active')),
                 React.createElement("div", {style: { ...syne, fontSize:13.5, fontWeight:700, color:CP.ink, marginBottom:6 }}, r.title),
-                React.createElement("div", {style: { fontSize:12.5, color:CP.muted }}, r.sub));
+                React.createElement("div", {style: { fontSize:12.5, color:CP.muted }}, r.sub),
+                (locked || st === 'active') && React.createElement("div", {style: { marginTop:14 }},
+                  React.createElement(CPButton, { variant: pending ? 'outline' : 'primary', style: { minHeight:44, padding:'11px 20px', ...(pending ? { cursor:'default', opacity:0.75 } : {}) }, onClick: (e) => { e.stopPropagation(); if (pending) return; go(); } }, NFAccess.actionLabel(st, true))));
             }),
 
-            !isPro && React.createElement(CPCard, {style: { marginTop:24, padding:'40px', textAlign:'center' }},
-              React.createElement(CPEyebrow, null, 'Unlock Lessons 2 to 5'),
-              React.createElement("div", {style: { ...syne, fontSize:15, fontWeight:800, color:CP.ink, marginBottom:8 }}, 'Pro access'),
-              React.createElement("div", {style: { ...syne, fontSize:14, fontWeight:800, color:CP.goldDeep, marginBottom:2 }}, `₦${(proPrice/100).toLocaleString()}`),
-              React.createElement("div", {style: { fontSize:12, color:CP.faint, marginBottom:16 }}, usdApprox(proPrice), ' · billed in Naira'),
-              React.createElement("div", {style: { fontSize:14, color:CP.muted, marginBottom:32, maxWidth:400, margin:'0 auto 32px' }}, 'One-time payment. Unlocks ' + NF_SPEC.paidLessonRange + ' and the Supplementary Learning Resources.'),
-              React.createElement(CPButton, {onClick: handleProPayment, style: paystackLoading ? { opacity:0.6, pointerEvents:'none' } : {}}, paystackLoading ? 'Opening...' : `Upgrade to Pro: ₦${(proPrice/100).toLocaleString()} →`)
-            ),
+            (() => {
+              const fid = 'specialised_programmes';
+              const feat = accessCtx.features[fid];
+              if (!feat || feat.is_available === false || feat.show_request_button === false) return null;
+              const st = NFAccess.accessState(accessCtx, fid, requestsByFeature);
+              if (st === 'active' || st === 'free') return null;
+              return React.createElement(CPCard, {style: { marginTop:24, padding:'32px 24px', textAlign:'center' }},
+                React.createElement(CPEyebrow, null, 'Arranged on request'),
+                React.createElement("div", {style: { ...syne, fontSize:15, fontWeight:800, color:CP.ink, marginBottom:8 }}, feat.name),
+                React.createElement("div", {style: { fontSize:14, color:CP.muted, maxWidth:440, margin:'0 auto 24px', lineHeight:1.7 }}, feat.description || 'Facilitated and personalised programmes, arranged on request.'),
+                React.createElement(CPButton, { variant: st === 'submitted' ? 'outline' : 'primary', style: st === 'submitted' ? { cursor:'default', opacity:0.75 } : {}, onClick: () => { if (st === 'request') openRequestModal(fid); } }, NFAccess.actionLabel(st)));
+            })(),
             React.createElement(CPCard, {style: { marginTop:20, padding:'40px', textAlign:'center', borderColor:'#3E7CA655', background:'#F5F9FB' }},
               React.createElement(CPEyebrow, {color: '#3E7CA6'}, 'NeuralFusion for Teams'),
               React.createElement("div", {style: { ...syne, fontSize:15, fontWeight:800, color:CP.ink, marginBottom:8 }}, 'Train your whole team together'),
@@ -6196,14 +5520,15 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
               'Test data: your answers, your scores across five areas of thinking, and your overall score.',
               'Learning Progress: Lesson completion records, module progress, and programme milestone data.',
               'Team data: team membership and role, whether you have completed each step, and test results linked to a team (shown to team owners only as aggregates).',
-              'Payment Information: Transaction records processed through Paystack. Full card details are not stored on our systems.',
+              'Access Requests: the name, email address and optional message you submit when you request access to a feature, together with the status of the request and notes recorded by our administrators.',
+              'Payment Information: payments for individual features are arranged directly with you. We record whether a payment was confirmed for your request. We do not collect or store card details on the platform.',
               'Usage Data: IP address, browser type, device type, pages visited, and session data collected automatically.',
             ]})), React.createElement(Section, {num: "02A", title: "Anonymous CFI assessments and saving your results"}, React.createElement(P, null, 'You can take the CFI and read your full results without creating an account or giving an email address.'), React.createElement(P, null, 'When you finish, we store your answers, your five scores, response-quality flags, the instrument version and the completion time, linked to a random assessment reference. We do not store your name or email address with it. To limit abuse we also keep a one-way (hashed) form of your network address with the record; it cannot be turned back into your address.'), React.createElement(P, null, 'Your browser keeps that reference and a secret key so you can reopen your results on the same device for up to 30 days. Clearing your browser data removes that access.'), React.createElement(P, null, 'Saving is optional. If you enter your email address we send a one-time sign-in link, with no password. We link the assessment to an account only after you open the link and your email address is verified. Until then, an email address you typed is not treated as proof that you own the assessment.'), React.createElement(P, null, 'Authorised NeuralFusion administrators can view anonymous assessments (answers and scores, without any identity) and, for registered accounts, the verified email address and assessment history. Team owners continue to see only aggregate team results, and joining a team still requires an account.'), React.createElement(P, null, 'Retention: an anonymous assessment that is never saved to an account is deleted after 12 months. Once saved to an account, it is kept until you ask us to delete that account.'), React.createElement(P, null, 'Deletion: to delete your account and the assessments saved in it, email us using the contact details in this policy. An unsaved anonymous assessment is not linked to your name or email, so we usually cannot identify yours to delete earlier; it is removed automatically after 12 months.')), React.createElement(Section, {num: "03", title: "How we use your information"}, React.createElement(UL, {items: [
               'To create and manage your account and provide access to the platform.',
               'To deliver the lessons and track your progress.',
               'To create your result and give you personalised insights from the CFI.',
               'To provide team features, enabling team owners to see completion status and aggregate team results.',
-              'To process payments and manage subscription access.',
+              'To handle access requests, confirm payments and manage individual feature access.',
               'To send transactional and, where consented, promotional communications.',
               'To improve the platform through analysis of aggregated, anonymised usage data.',
               'To comply with legal obligations.',
@@ -6213,7 +5538,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
               'Consent: For marketing communications and any processing where we have sought your explicit consent.',
               'Legal obligation: Compliance with applicable Nigerian law and regulatory requirements.',
             ]})), React.createElement(Section, {num: "05", title: "Sharing your information"}, React.createElement(P, null, 'We do not sell your personal information. We may share data only in these circumstances:'), React.createElement(UL, {items: [
-              'Service Providers: Supabase (database/authentication) and Paystack (payment processing), each bound to use your data only to deliver their services.',
+              'Service Providers: Supabase (database/authentication), bound to use your data only to deliver its services. Any bank or payment provider you choose to pay through handles your payment details under its own terms.',
               'Team owners: if you join a team, its owner can see whether you completed each step and aggregate team results. Your individual answers and score are not shown to them.',
               'Legal Requirements: Where required by law, court order, or government authority.',
               'Business Transfers: In the event of a merger or acquisition, subject to equivalent privacy protections.',
@@ -6231,7 +5556,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
               'The Cognitive Fragmentation Index (CFI-2.0): 40 questions, about 8 minutes.',
               'A personal result: four thinking-mode scores, a Coordination score and a derived Fragmentation score.',
               'Team features: create a team, share one team link, run the assessment and training programme together, and see aggregate team results.',
-            ]})), React.createElement(Section, {num: "03", title: "Account Registration"}, React.createElement(P, null, 'You agree to provide accurate information, maintain the security of your credentials, notify us promptly of any unauthorised access, and accept responsibility for all activity under your account.')), React.createElement(Section, {num: "04", title: "Subscription & Payments"}, React.createElement(P, null, React.createElement("strong", {style: {color:C.text}}, 'Pro Access:'), 'Full access requires payment of the current Pro fee, as displayed on the platform. Payments are processed via Paystack. Pricing may be updated by the platform administrator with reasonable notice.'), React.createElement(P, null, React.createElement("strong", {style: {color:C.text}}, 'Refunds:'), 'Due to the digital nature of platform content, all sales are generally final. Refund requests are considered on a case-by-case basis within 7 days of purchase where the platform has not been substantially accessed.')), React.createElement(Section, {num: "05", title: "Teams"}, React.createElement(P, null, 'Team owners agree to use the platform for legitimate organisational training purposes, share the team link responsibly, and comply with all applicable employment, data protection, and privacy laws when asking people to take assessments.'), React.createElement(HB, {title: "Participant Consent"}, 'Team owners are responsible for obtaining appropriate consent from participants before asking them to take the test and for complying with any applicable workplace data collection obligations in their jurisdiction.')), React.createElement(Section, {num: "06", title: "Permitted Use & Restrictions"}, React.createElement(P, null, 'You must not:'), React.createElement(UL, {items: [
+            ]})), React.createElement(Section, {num: "03", title: "Account Registration"}, React.createElement(P, null, 'You agree to provide accurate information, maintain the security of your credentials, notify us promptly of any unauthorised access, and accept responsibility for all activity under your account.')), React.createElement(Section, {num: "04", title: "Payments & Individual Access"}, React.createElement(P, null, React.createElement("strong", {style: {color:C.text}}, 'Free and individual access:'), 'The CFI assessment, your cognitive profile, basic cognitive analytics and Lesson 1 are free. Lessons 2 to 5, advanced cognitive analytics, advanced focus rooms and additional learning resources are available individually, and specialised programmes are arranged on request. There is no compulsory subscription.'), React.createElement(P, null, React.createElement("strong", {style: {color:C.text}}, 'How access works:'), 'You can request access to a feature from the platform. We will contact you with the price and payment arrangements. Access is granted to that feature only, after the applicable payment arrangement has been confirmed. Prices may be updated by the platform administrator with reasonable notice. Access you paid for before this change remains available to you.'), React.createElement(P, null, React.createElement("strong", {style: {color:C.text}}, 'Refunds:'), 'Due to the digital nature of platform content, all sales are generally final. Refund requests are considered on a case-by-case basis within 7 days of purchase where the platform has not been substantially accessed.')), React.createElement(Section, {num: "05", title: "Teams"}, React.createElement(P, null, 'Team owners agree to use the platform for legitimate organisational training purposes, share the team link responsibly, and comply with all applicable employment, data protection, and privacy laws when asking people to take assessments.'), React.createElement(HB, {title: "Participant Consent"}, 'Team owners are responsible for obtaining appropriate consent from participants before asking them to take the test and for complying with any applicable workplace data collection obligations in their jurisdiction.')), React.createElement(Section, {num: "06", title: "Permitted Use & Restrictions"}, React.createElement(P, null, 'You must not:'), React.createElement(UL, {items: [
               'Reproduce, distribute, or create derivative works of the platform content without written permission.',
               'Reverse engineer, decompile, or extract the source code of the platform.',
               'Use the platform to train competing AI or machine learning systems.',
@@ -6266,7 +5591,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
               'Usage/log data: Retained for up to 12 months for security and analytics purposes.',
             ]})), React.createElement(Section, {num: "05", title: "Third-Party Processors"}, React.createElement(P, null, 'We engage the following third-party processors, each contracted to process data only on our instruction:'), [
               { name: 'Supabase', role: 'Database & Authentication', desc: 'Provides database infrastructure, authentication, and row-level security. SOC 2 Type II compliant.' },
-              { name: 'Paystack', role: 'Payment Processing', desc: 'Processes subscription payments. PCI-DSS compliant and regulated by the Central Bank of Nigeria.' },
+              { name: 'Your payment provider', role: 'Payments', desc: 'Payments for individual features are arranged directly. Any bank or payment provider you use handles your payment details under its own terms.' },
               { name: 'Vercel', role: 'Platform Hosting', desc: 'Hosts the web application. May process request metadata (IP addresses, headers) as part of CDN operations.' },
             ].map((p,i) => (
               React.createElement("div", {key: i, style: { background: C.deep, border: `1px solid ${C.border}`, padding: '18px 22px', marginBottom: 10, display: 'grid', gridTemplateColumns: '140px 1fr', gap: 16, alignItems: 'start' }}, React.createElement("div", null, React.createElement("div", {style: { ...syne, fontSize: 14, fontWeight: 700, color: C.cyan }}, p.name), React.createElement("div", {style: { ...mono, fontSize: 9, letterSpacing: 1, color: C.muted, marginTop: 3, textTransform: 'uppercase' }}, p.role)), React.createElement("div", {style: { fontSize: 13, color: C.muted, lineHeight: 1.7 }}, p.desc))
@@ -6512,7 +5837,211 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                 ])))));
     }
 
-    function AdminView({ user, setView, onPriceChange }) {
+    // ═══════════════════════════════════════════════════════════════════
+    //  ADMIN: INDIVIDUAL ACCESS REQUESTS and FEATURE ACCESS MANAGEMENT
+    //  All reads and writes go through database functions or RLS policies that re-check
+    //  profiles.is_admin. Nothing here is trusted on its own.
+    // ═══════════════════════════════════════════════════════════════════
+    const NF_ADMIN_P = { bg: '#FFFFFF', alt: '#F9FAFB', text: '#111827', muted: '#4B5563', border: '#D1D5DB', gold: '#E8B931', navy: '#0A2A6B', tint: '#FFF6DB', err: '#B91C1C', errTint: '#FEF2F2', ok: '#166534', okTint: '#F0FDF4', font: "'Atkinson Hyperlegible', 'Inter', -apple-system, sans-serif" };
+
+    function AdminFeatureRequests() {
+      const E = React.createElement; const P = NF_ADMIN_P;
+      const [rows, setRows] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [msg, setMsg] = useState(null);
+      const [f, setF] = useState({ search: '', request_status: 'all', payment_status: 'all', access_status: 'all', feature_id: 'all' });
+      const [openId, setOpenId] = useState(null);
+      const [notes, setNotes] = useState({});
+      const [audit, setAudit] = useState([]);
+      const [busyId, setBusyId] = useState(null);
+      const note = (text, type) => { setMsg({ text, type }); setTimeout(() => setMsg(null), 6000); };
+
+      const load = async () => {
+        setLoading(true);
+        const { data, error } = await sb.rpc('admin_list_feature_requests');
+        if (error) { console.error('[admin requests]', error); note(NFAccess.rpcErrorMessage(error), 'error'); setRows([]); }
+        else setRows(data || []);
+        setLoading(false);
+      };
+      useEffect(() => { load(); }, []);
+
+      const loadAudit = async (id) => {
+        const { data } = await sb.rpc('admin_list_feature_audit', { p_request: id });
+        setAudit(data || []);
+      };
+      const toggleOpen = (r) => {
+        if (openId === r.id) { setOpenId(null); return; }
+        setOpenId(r.id); setAudit([]); loadAudit(r.id);
+        setNotes(n => (r.id in n ? n : { ...n, [r.id]: r.admin_notes || '' }));
+      };
+
+      const act = async (r, action, confirmText, okText) => {
+        if (confirmText && !window.confirm(confirmText)) return;
+        setBusyId(r.id);
+        const { data, error } = await sb.rpc('admin_update_feature_request', { p_id: r.id, p_action: action, p_notes: action === 'note' ? (notes[r.id] || '') : null });
+        setBusyId(null);
+        if (error) { console.error('[admin request action]', action, error); note(NFAccess.rpcErrorMessage(error), 'error'); return; }
+        setRows(rs => rs.map(x => x.id === r.id ? data : x));
+        note(okText, 'success');
+        loadAudit(r.id);
+      };
+
+      const stats = NFAccess.requestStats(rows);
+      const shown = NFAccess.filterRequests(rows, f);
+      const featureOptions = Array.from(new Set(rows.map(r => r.feature_id)));
+      const fmt = (d) => d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      const badge = (text, kind) => {
+        const m = { good: [P.ok, P.okTint], bad: [P.err, P.errTint], warn: [P.navy, P.tint], none: [P.muted, P.alt] }[kind || 'none'];
+        return E('span', { style: { fontFamily: P.font, fontSize: 12, color: m[0], background: m[1], border: '1px solid ' + P.border, padding: '3px 9px', borderRadius: 100, whiteSpace: 'nowrap' } }, text);
+      };
+      const reqKind = s => s === 'Approved' ? 'good' : s === 'Declined' ? 'bad' : s === 'Contacted' ? 'warn' : 'none';
+      const payKind = s => s === 'Payment Confirmed' ? 'good' : s === 'Payment Not Received' ? 'bad' : 'none';
+      const accKind = s => s === 'Active' ? 'good' : s === 'Revoked' ? 'bad' : 'none';
+      const btn = (text, onClick, opts) => { opts = opts || {}; return E('button', { type: 'button', onClick, disabled: !!opts.disabled || busyId !== null, style: { fontFamily: P.font, fontSize: 13, minHeight: 40, padding: '8px 14px', borderRadius: 8, cursor: opts.disabled ? 'default' : 'pointer', opacity: opts.disabled ? 0.45 : 1, background: opts.danger ? P.errTint : opts.primary ? P.gold : '#FFFFFF', color: opts.danger ? P.err : P.text, border: '1px solid ' + (opts.danger ? '#FCA5A5' : P.border) } }, text); };
+      const sel = (key, options, label) => E('select', { 'aria-label': label, value: f[key], onChange: (e) => setF(x => ({ ...x, [key]: e.target.value })), style: { fontFamily: P.font, fontSize: 14, minHeight: 40, padding: '6px 10px', borderRadius: 8, border: '1px solid ' + P.border, background: '#FFFFFF', color: P.text } },
+        options.map(o => E('option', { key: o[0], value: o[0] }, o[1])));
+
+      const cards = [
+        ['Total requests', stats.total], ['Pending', stats.pending], ['Awaiting payment', stats.awaitingPayment],
+        ['Payment confirmed', stats.paymentConfirmed], ['Access granted', stats.granted], ['Declined', stats.declined],
+      ];
+
+      return E('div', { style: { fontFamily: P.font, color: P.text } },
+        E('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 } },
+          E('h2', { style: { fontSize: 20, margin: 0, fontWeight: 700 } }, 'Individual Access Requests'),
+          btn('Refresh', load)),
+        msg ? E('div', { role: 'status', style: { padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 14, background: msg.type === 'error' ? P.errTint : P.okTint, color: msg.type === 'error' ? P.err : P.ok, border: '1px solid ' + P.border } }, msg.text) : null,
+        E('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 20 } },
+          cards.map(c => E('div', { key: c[0], style: { border: '1px solid ' + P.border, borderRadius: 10, padding: '14px 16px', background: '#FFFFFF' } },
+            E('div', { style: { fontSize: 12.5, color: P.muted, marginBottom: 6 } }, c[0]), E('div', { style: { fontSize: 24, fontWeight: 700, color: P.navy } }, c[1])))),
+        E('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 } },
+          E('input', { type: 'search', value: f.search, onChange: (e) => setF(x => ({ ...x, search: e.target.value })), placeholder: 'Search name, email or feature', 'aria-label': 'Search requests', style: { flex: '1 1 220px', minHeight: 40, fontSize: 15, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + P.border, fontFamily: P.font } }),
+          sel('request_status', [['all', 'All request statuses'], ['Pending', 'Pending'], ['Contacted', 'Contacted'], ['Approved', 'Approved'], ['Declined', 'Declined']], 'Request status'),
+          sel('payment_status', [['all', 'All payment statuses'], ['Awaiting Payment', 'Awaiting Payment'], ['Payment Confirmed', 'Payment Confirmed'], ['Payment Not Received', 'Payment Not Received']], 'Payment status'),
+          sel('access_status', [['all', 'All access statuses'], ['Not Granted', 'Not Granted'], ['Active', 'Active'], ['Revoked', 'Revoked']], 'Access status'),
+          sel('feature_id', [['all', 'All features']].concat(featureOptions.map(id => [id, (rows.find(r => r.feature_id === id) || {}).feature_name || id])), 'Feature')),
+        loading ? E('div', { style: { padding: 24, color: P.muted } }, 'Loading requests...')
+          : shown.length === 0 ? E('div', { style: { padding: 32, textAlign: 'center', color: P.muted, border: '1px dashed ' + P.border, borderRadius: 10 } }, rows.length === 0 ? 'No access requests yet.' : 'No requests match these filters.')
+          : E('div', { style: { overflowX: 'auto', border: '1px solid ' + P.border, borderRadius: 10 } },
+              E('table', { style: { width: '100%', minWidth: 820, borderCollapse: 'collapse', fontSize: 14 } },
+                E('thead', null, E('tr', null, ['Customer', 'Feature', 'Requested', 'Request', 'Payment', 'Access', ''].map((h, i) => E('th', { key: i, scope: 'col', style: { textAlign: 'left', padding: '10px 12px', background: P.alt, borderBottom: '1px solid ' + P.border, fontSize: 12.5, color: P.muted, fontWeight: 600 } }, h)))),
+                E('tbody', null, shown.map(r => {
+                  const open = openId === r.id;
+                  const td = { padding: '10px 12px', borderBottom: '1px solid ' + P.border, verticalAlign: 'top' };
+                  const declined = r.request_status === 'Declined';
+                  const rowEls = [E('tr', { key: r.id, style: { background: open ? P.tint : 'transparent' } },
+                    E('td', { style: td }, E('div', { style: { fontWeight: 600 } }, r.full_name), E('div', { style: { color: P.muted, fontSize: 13, overflowWrap: 'anywhere' } }, r.email), !r.user_id ? E('div', { style: { fontSize: 12, color: P.muted } }, 'No account at request time') : null),
+                    E('td', { style: td }, r.feature_name),
+                    E('td', { style: { ...td, whiteSpace: 'nowrap' } }, fmt(r.created_at)),
+                    E('td', { style: td }, badge(r.request_status, reqKind(r.request_status))),
+                    E('td', { style: td }, badge(r.payment_status, payKind(r.payment_status))),
+                    E('td', { style: td }, badge(r.access_status, accKind(r.access_status))),
+                    E('td', { style: td }, btn(open ? 'Hide' : 'View Request', () => toggleOpen(r))))];
+                  if (open) rowEls.push(E('tr', { key: r.id + '-d' }, E('td', { colSpan: 7, style: { padding: '16px', background: P.alt, borderBottom: '1px solid ' + P.border } },
+                    E('div', { style: { fontSize: 14, marginBottom: 10 } }, E('strong', null, 'Message: '), r.message ? r.message : 'None'),
+                    E('label', { htmlFor: 'adm-notes-' + r.id, style: { display: 'block', fontSize: 13, color: P.muted, marginBottom: 6 } }, 'Admin notes'),
+                    E('textarea', { id: 'adm-notes-' + r.id, rows: 3, value: notes[r.id] || '', onChange: (e) => setNotes(n => ({ ...n, [r.id]: e.target.value })), style: { width: '100%', boxSizing: 'border-box', fontSize: 15, padding: 10, borderRadius: 8, border: '1px solid ' + P.border, fontFamily: P.font, marginBottom: 12 } }),
+                    E('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 } },
+                      E('a', { href: NFAccess.contactMailto(r), style: { fontFamily: P.font, fontSize: 13, minHeight: 40, padding: '9px 14px', boxSizing: 'border-box', borderRadius: 8, border: '1px solid ' + P.border, background: '#FFFFFF', color: P.text, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' } }, 'Contact User'),
+                      btn('Save Admin Notes', () => act(r, 'note', null, 'Notes saved.')),
+                      btn('Mark as Contacted', () => act(r, 'contacted', null, 'Marked as contacted.'), { disabled: r.request_status !== 'Pending' }),
+                      btn('Mark Payment as Confirmed', () => act(r, 'payment_confirmed', 'Confirm that payment for ' + r.feature_name + ' was received from ' + r.email + '? This does not grant access by itself.', 'Payment confirmed. Access is not granted yet.'), { disabled: declined || r.payment_status === 'Payment Confirmed' }),
+                      btn('Payment Not Received', () => act(r, 'payment_not_received', null, 'Payment marked as not received.'), { disabled: r.payment_status === 'Payment Not Received' || r.access_status === 'Active' }),
+                      btn('Grant Feature Access', () => act(r, 'grant', 'Grant access to ' + r.feature_name + ' only, for ' + r.email + '? No other feature is unlocked.', 'Access granted to ' + r.feature_name + '.'), { primary: true, disabled: declined || r.payment_status !== 'Payment Confirmed' || r.access_status === 'Active' }),
+                      btn('Revoke Feature Access', () => act(r, 'revoke', 'Revoke access to ' + r.feature_name + ' for ' + r.email + '?', 'Access revoked.'), { danger: true, disabled: r.access_status !== 'Active' }),
+                      btn('Decline Request', () => act(r, 'decline', 'Decline this request?', 'Request declined.'), { danger: true, disabled: declined || r.access_status === 'Active' })),
+                    E('div', { style: { fontSize: 13, color: P.muted } }, E('strong', null, 'Activity'),
+                      audit.length === 0 ? E('div', null, 'No activity recorded.') : audit.map(a => E('div', { key: a.id }, fmt(a.created_at) + ': ' + a.action + (a.detail ? ' (' + a.detail + ')' : '')))))));
+                  return rowEls;
+                })))));
+    }
+
+    function AdminFeatureManagement() {
+      const E = React.createElement; const P = NF_ADMIN_P;
+      const [features, setFeatures] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [msg, setMsg] = useState(null);
+      const [draft, setDraft] = useState({});
+      const [newF, setNewF] = useState({ id: '', name: '' });
+      const note = (text, type) => { setMsg({ text, type }); setTimeout(() => setMsg(null), 6000); };
+      const load = async () => {
+        setLoading(true);
+        const { data, error } = await sb.from('features').select('*').order('sort_order', { ascending: true });
+        if (error) { console.error('[admin features]', error); note('Could not load features.', 'error'); }
+        setFeatures(data || []); setLoading(false);
+      };
+      useEffect(() => { load(); }, []);
+      const val = (ft, k) => (draft[ft.id] && k in draft[ft.id]) ? draft[ft.id][k] : ft[k];
+      const set = (ft, k, v) => setDraft(d => ({ ...d, [ft.id]: { ...(d[ft.id] || {}), [k]: v } }));
+
+      const save = async (ft) => {
+        const d = draft[ft.id] || {};
+        const category = 'category' in d ? d.category : ft.category;
+        let price_mode = 'price_mode' in d ? d.price_mode : ft.price_mode;
+        if (category === 'free') price_mode = 'free';
+        else if (price_mode === 'free') price_mode = 'on_request';
+        if (category === 'free' && ft.category !== 'free' && !window.confirm('Making this feature Free opens it to everyone, including visitors who are not signed in. Continue?')) return;
+        const patch = { name: val(ft, 'name'), description: val(ft, 'description'), category, price_mode, show_price: !!val(ft, 'show_price'), show_request_button: !!val(ft, 'show_request_button'), is_available: !!val(ft, 'is_available') };
+        if (!String(patch.name || '').trim()) { note('Feature name is required.', 'error'); return; }
+        if (price_mode === 'priced') {
+          const raw = 'priceNaira' in d ? d.priceNaira : (ft.display_price_kobo != null ? String(ft.display_price_kobo / 100) : '');
+          const n = parseFloat(raw);
+          if (isNaN(n) || n < 0) { note('Enter a valid display price in naira.', 'error'); return; }
+          patch.display_price_kobo = Math.round(n * 100);
+        } else { patch.display_price_kobo = null; patch.show_price = false; }
+        const { error } = await sb.from('features').update(patch).eq('id', ft.id);
+        if (error) { console.error('[admin feature save]', error); note('Could not save: ' + error.message, 'error'); return; }
+        setDraft(x => { const n = { ...x }; delete n[ft.id]; return n; });
+        note('Saved ' + patch.name + '.', 'success'); load();
+      };
+      const add = async () => {
+        const id = newF.id.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,60}$/.test(id) || !newF.name.trim()) { note('Use 3 to 60 lowercase letters, numbers or underscores for the ID, and enter a name.', 'error'); return; }
+        const { error } = await sb.from('features').insert({ id, name: newF.name.trim(), description: '', category: 'individual', price_mode: 'on_request', show_request_button: true, is_available: false, sort_order: 200 });
+        if (error) { note('Could not add feature: ' + error.message, 'error'); return; }
+        setNewF({ id: '', name: '' }); note('Feature added. It is hidden until you mark it available.', 'success'); load();
+      };
+
+      const inp = { fontFamily: P.font, fontSize: 15, minHeight: 40, padding: '6px 10px', borderRadius: 8, border: '1px solid ' + P.border, boxSizing: 'border-box', width: '100%' };
+      const lab = { display: 'block', fontSize: 12.5, color: P.muted, marginBottom: 4 };
+      const chk = (ft, k, text) => E('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, minHeight: 40 } }, E('input', { type: 'checkbox', checked: !!val(ft, k), onChange: (e) => set(ft, k, e.target.checked), style: { width: 20, height: 20 } }), text);
+
+      return E('div', { style: { fontFamily: P.font, color: P.text } },
+        E('h2', { style: { fontSize: 20, margin: '0 0 6px', fontWeight: 700 } }, 'Feature Access Management'),
+        E('p', { style: { color: P.muted, fontSize: 14, margin: '0 0 16px', lineHeight: 1.6 } }, 'Control what is free, what is available individually, and how each feature is described. Display prices are for information only. Payment is arranged directly with the customer.'),
+        msg ? E('div', { role: 'status', style: { padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 14, background: msg.type === 'error' ? P.errTint : P.okTint, color: msg.type === 'error' ? P.err : P.ok, border: '1px solid ' + P.border } }, msg.text) : null,
+        loading ? E('div', { style: { color: P.muted } }, 'Loading features...') :
+        E('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 16 } },
+          features.map(ft => {
+            const pm = val(ft, 'category') === 'free' ? 'free' : (val(ft, 'price_mode') === 'free' ? 'on_request' : val(ft, 'price_mode'));
+            return E('div', { key: ft.id, style: { border: '1px solid ' + P.border, borderRadius: 12, padding: 16, background: '#FFFFFF' } },
+              E('div', { style: { fontSize: 12, color: P.muted, marginBottom: 10 } }, 'ID: ' + ft.id),
+              E('label', { htmlFor: 'ft-name-' + ft.id, style: lab }, 'Feature name'),
+              E('input', { id: 'ft-name-' + ft.id, value: val(ft, 'name') || '', onChange: (e) => set(ft, 'name', e.target.value), style: { ...inp, marginBottom: 10 } }),
+              E('label', { htmlFor: 'ft-desc-' + ft.id, style: lab }, 'Description'),
+              E('textarea', { id: 'ft-desc-' + ft.id, rows: 2, value: val(ft, 'description') || '', onChange: (e) => set(ft, 'description', e.target.value), style: { ...inp, marginBottom: 10 } }),
+              E('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 } },
+                E('div', null, E('label', { htmlFor: 'ft-cat-' + ft.id, style: lab }, 'Access type'),
+                  E('select', { id: 'ft-cat-' + ft.id, value: val(ft, 'category'), onChange: (e) => set(ft, 'category', e.target.value), style: inp }, [['free', 'Free'], ['individual', 'Individual access'], ['request', 'Request based']].map(o => E('option', { key: o[0], value: o[0] }, o[1])))),
+                E('div', null, E('label', { htmlFor: 'ft-pm-' + ft.id, style: lab }, 'Pricing'),
+                  E('select', { id: 'ft-pm-' + ft.id, value: pm, disabled: val(ft, 'category') === 'free', onChange: (e) => set(ft, 'price_mode', e.target.value), style: inp }, [['free', 'Free'], ['on_request', 'Price on request'], ['priced', 'Individually priced']].map(o => E('option', { key: o[0], value: o[0] }, o[1]))))),
+              pm === 'priced' ? E('div', { style: { marginBottom: 10 } }, E('label', { htmlFor: 'ft-price-' + ft.id, style: lab }, 'Display price (naira)'),
+                E('input', { id: 'ft-price-' + ft.id, type: 'number', min: 0, inputMode: 'decimal', value: (draft[ft.id] && 'priceNaira' in draft[ft.id]) ? draft[ft.id].priceNaira : (ft.display_price_kobo != null ? ft.display_price_kobo / 100 : ''), onChange: (e) => set(ft, 'priceNaira', e.target.value), style: inp })) : null,
+              E('div', { style: { display: 'flex', flexWrap: 'wrap', columnGap: 18 } },
+                pm === 'priced' ? chk(ft, 'show_price', 'Show price') : null,
+                chk(ft, 'show_request_button', 'Show Request Access button'),
+                chk(ft, 'is_available', 'Available')),
+              E('div', { style: { marginTop: 10 } }, E('button', { type: 'button', onClick: () => save(ft), disabled: !draft[ft.id], style: { fontFamily: P.font, fontSize: 14, minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid ' + P.gold, background: P.gold, color: '#1A1204', cursor: draft[ft.id] ? 'pointer' : 'default', opacity: draft[ft.id] ? 1 : 0.5 } }, 'Save changes')));
+          })),
+        E('div', { style: { marginTop: 24, border: '1px dashed ' + P.border, borderRadius: 12, padding: 16 } },
+          E('div', { style: { fontWeight: 700, marginBottom: 10 } }, 'Add a feature'),
+          E('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' } },
+            E('div', { style: { flex: '1 1 200px' } }, E('label', { htmlFor: 'ft-new-id', style: lab }, 'ID (lowercase, underscores)'), E('input', { id: 'ft-new-id', value: newF.id, onChange: (e) => setNewF(x => ({ ...x, id: e.target.value })), style: inp })),
+            E('div', { style: { flex: '1 1 240px' } }, E('label', { htmlFor: 'ft-new-name', style: lab }, 'Name'), E('input', { id: 'ft-new-name', value: newF.name, onChange: (e) => setNewF(x => ({ ...x, name: e.target.value })), style: inp })),
+            E('button', { type: 'button', onClick: add, style: { fontFamily: P.font, fontSize: 14, minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid ' + P.border, background: '#FFFFFF', cursor: 'pointer' } }, 'Add feature'))));
+    }
+
+    function AdminView({ user, setView }) {
       // ── Light "CFI assessment" look ───────────────────────────────────
       // Same tokens as the CFI assessment (white surfaces, gold accents, Atkinson Hyperlegible).
       // They shadow the dark globals (C, mono, syne) inside AdminView only.
@@ -6546,16 +6075,9 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const [actionType, setActionType] = useState('info'); // info | success | error
       const [lastLoaded, setLastLoaded] = useState(null);
 
-      // Pricing
-      const [proPrice,    setProPrice]    = useState(600000);
-      const [priceInput,  setPriceInput]  = useState('6000');
-      const [priceSaved,  setPriceSaved]  = useState(false);
-      const [paystackKeyInput, setPaystackKeyInput] = useState('');
-      const [keySaved, setKeySaved] = useState(false);
-
       // Users search / filter
       const [userSearch, setUserSearch] = useState('');
-      const [proFilter,  setProFilter]  = useState('all');
+      const [roleFilter, setRoleFilter] = useState('all');
 
       // CFI filter
       const [cfiFilter, setCfiFilter] = useState('all');
@@ -6586,24 +6108,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
           setUsers(usersRes.data || []);
           setCfiData(cfiRes.data || []);
           setLastLoaded(new Date());
-          try {
-            const { data: s } = await sb.from('platform_settings').select('value').eq('key','pro_price').maybeSingle();
-            if (s?.value) { setProPrice(s.value); setPriceInput(String(s.value/100)); }
-          } catch(e) { console.error('[admin load pro_price]', e); }
-          try {
-            const { data: pk } = await sb.from('platform_settings').select('text_value').eq('key','paystack_public_key').maybeSingle();
-            if (pk?.text_value) { setPaystackKeyInput(pk.text_value); }
-          } catch(e) { console.error('[admin load paystack key]', e); }
         } catch(e) { showMsg('Error loading data: ' + e.message, 'error'); }
         setLoading(false);
-      };
-
-      const togglePro = async (uid, current) => {
-        const { error } = await sb.from('profiles').update({ is_pro: !current }).eq('id', uid);
-        if (!error) {
-          setUsers(u => u.map(x => x.id === uid ? {...x, is_pro: !current} : x));
-          showMsg(`Pro status ${!current ? 'granted' : 'revoked'}.`, 'success');
-        } else { console.error('[togglePro]', error); showMsg('Could not update Pro status: ' + error.message, 'error'); }
       };
 
       const deleteUser = async (uid) => {
@@ -6611,29 +6117,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         const { error } = await sb.from('profiles').delete().eq('id', uid);
         if (!error) { setUsers(u => u.filter(x => x.id !== uid)); showMsg('User deleted.', 'success'); }
         else { console.error('[deleteUser]', error); showMsg('Could not delete user: ' + error.message, 'error'); }
-      };
-
-      const savePrice = async () => {
-        const raw = parseFloat(priceInput);
-        if (isNaN(raw) || raw < 100) { showMsg('Enter a valid price (minimum ₦100).', 'error'); return; }
-        const kobo = Math.round(raw * 100);
-        const saved = await setPlatformSetting('pro_price', kobo);
-        if (!saved.ok) { showMsg('Could not save Pro price: ' + (saved.error?.message || 'unknown error'), 'error'); return; }
-        setProPrice(kobo);
-        if (onPriceChange) onPriceChange(kobo);
-        setPriceSaved(true);
-        setTimeout(() => setPriceSaved(false), 3000);
-        showMsg('Pro price saved.', 'success');
-      };
-
-      const savePaystackKey = async () => {
-        const key = paystackKeyInput.trim();
-        if (!key.startsWith('pk_')) { showMsg('Invalid Paystack public key. Must start with pk_', 'error'); return; }
-        const saved = await setTextSetting('paystack_public_key', key);
-        if (!saved.ok) { showMsg('Could not save Paystack key: ' + (saved.error?.message || 'unknown error'), 'error'); return; }
-        setKeySaved(true);
-        setTimeout(() => setKeySaved(false), 3000);
-        showMsg('Paystack key saved.', 'success');
       };
 
       const deleteCFIResult = async (id) => {
@@ -6653,17 +6136,16 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         { id:'users',      label:'Users',        icon:'◱' },
         { id:'cfi',        label:'CFI Results',  icon:'◎' },
         { id:'assessments', label:'All Assessments', icon:'◈' },
-        { id:'pro',        label:'Pro Subs',     icon:'★' },
+        { id:'requests',   label:'Individual Access Requests', icon:'\u2709' },
         { id:'organisations', label:'Teams', icon:'⬡' },
         { id:'leads', label:'Leads', icon:'\u2709' },
-        { id:'pricing',    label:'Pricing',      icon:'₦' },
+        { id:'features',   label:'Feature Access Management', icon:'\u2699' },
       ];
 
-      const proUsers     = users.filter(u => u.is_pro);
       const filteredUsers = users.filter(u => {
         const matchSearch = !userSearch || (u.full_name||'').toLowerCase().includes(userSearch.toLowerCase()) || (u.email||'').toLowerCase().includes(userSearch.toLowerCase());
-        const matchPro = proFilter === 'all' || (proFilter === 'pro' ? u.is_pro : !u.is_pro);
-        return matchSearch && matchPro;
+        const matchRole = roleFilter === 'all' || (roleFilter === 'admin' ? u.is_admin === true : u.is_admin !== true);
+        return matchSearch && matchRole;
       });
       // completedCFI excludes in-progress drafts (status:'in_progress') so counts
       // and band distribution only reflect finished, scored assessments.
@@ -6728,10 +6210,10 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                   ),
                   React.createElement("div", {className: "card bento-shimmer", style: { padding:'24px 28px', marginBottom:20, borderColor:'#E8B931' }}, React.createElement("div", {style: { display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:12 }}, React.createElement("div", null, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.goldDark, marginBottom:8 }}, 'NEURALFUSION 100 · unique authenticated participants'), React.createElement("div", {style: { ...syne, fontSize:32, fontWeight:800, color:AC.goldDark }}, nf100Count, ' / 100')), React.createElement("div", {style: { textAlign:'right' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted, marginBottom:4 }}, 'Completed assessments'), React.createElement("div", {style: { ...syne, fontSize:16, fontWeight:700, color:C.text }}, completedCFI.length), React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted, marginTop:8, marginBottom:4 }}, 'Total attempts (incl. drafts)'), React.createElement("div", {style: { ...syne, fontSize:16, fontWeight:700, color:C.muted }}, cfiData.length)))), React.createElement("div", null, React.createElement("div", {style: { display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(180px,100%),1fr))', gap:16, marginBottom:32 }}, [
                         { label:'Total users',       value:users.length,         color:AC.goldDark, icon:'◱' },
-                        { label:'PRO subscribers',   value:proUsers.length,       color:AC.goldDark, icon:'★' },
+                        { label:'Admins',            value:users.filter(u=>u.is_admin===true).length, color:AC.goldDark, icon:'★' },
                         { label:'Unique CFI participants', value:uniqueCFIUserIds.size, color:AC.goldDark, icon:'◈' },
                         { label:'Completed CFI assessments', value:completedCFI.length, color:AC.success, icon:'◇' },
-                        { label:'FREE users',        value:users.filter(u=>!u.is_pro).length, color:AC.muted, icon:'◰' },
+                        { label:'Members',           value:users.filter(u=>u.is_admin!==true).length, color:AC.muted, icon:'◰' },
                       ].map((s,i) => (
                         React.createElement("div", {key: i, className: "card bento-shimmer", style: { padding:'24px 20px' }}, React.createElement("div", {style: { display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted }}, s.label), React.createElement("div", {style: { ...mono, fontSize:16, color:s.color }}, s.icon)), React.createElement("div", {style: { ...syne, fontSize:16, fontWeight:800, color:s.color, lineHeight:1.2, letterSpacing:'-0.02em', overflowWrap:'break-word', minWidth:0}}, s.value))
                       ))), React.createElement("div", {style: { display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(320px,100%),1fr))', gap:24, marginBottom:24 }}, React.createElement("div", {className: "card", style: { padding:'28px' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:20 }}, 'Average score by scale · CFI-2.0'), CFI_SCALE_ORDER.concat(['F']).map(s => React.createElement("div", {key: s, style: { marginBottom:16 }}, React.createElement("div", {style: { display:'flex', justifyContent:'space-between', marginBottom:6 }}, React.createElement("div", {style: { fontSize:14, color:C.muted }}, s === 'F' ? 'Fragmentation (derived)' : CFI_MODES[s].name), React.createElement("div", {style: { ...mono, fontSize:13, color:AC.goldDark }}, avgByScale[s] ?? '-')), React.createElement("div", {style: { height:10, background:AC.surfaceAlt, border:`1px solid ${AC.border}`, borderRadius:6, overflow:'hidden' }}, React.createElement("div", {style: { width:`${avgByScale[s] || 0}%`, height:'100%', background:AC.goldDark, borderRadius:6, transition:'width 0.8s ease' }})))), cfiScored.length === 0 && React.createElement("div", {style: { color:C.dim, fontSize:15 }}, 'No CFI-2.0 data yet.'), React.createElement("div", {style: { marginTop:12, ...mono, fontSize:13, color:C.dim }}, 'Average of 0-100 scale scores across ', cfiScored.length, ' completed assessment(s). Fragmentation is derived from Coordination and mode imbalance. Raw scores only: no bands and no norms yet.')), React.createElement("div", {className: "card", style: { padding:'28px' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:20 }}, 'Retests and response quality · CFI-2.0'), [
@@ -6753,12 +6235,12 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                               border:`1px solid ${C.border}`,
                               display:'flex', alignItems:'center', justifyContent:'center',
                               ...mono, fontSize:13, color:C.cyan, flexShrink:0,
-                            }}, (u.full_name||u.email||'?')[0].toUpperCase()), React.createElement("div", {style: { flex:1, minWidth:0 }}, React.createElement("div", {style: { fontSize:15, color:C.text, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.full_name || 'Unnamed'), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, u.email || u.id?.slice(0,12))), u.is_pro && React.createElement("div", {style: { ...mono, fontSize:12, color:AC.goldDark, background:'#EEF2FF', border:'1px solid #E8B931', padding:'4px 10px', borderRadius:100 }}, 'Pro'))
+                            }}, (u.full_name||u.email||'?')[0].toUpperCase()), React.createElement("div", {style: { flex:1, minWidth:0 }}, React.createElement("div", {style: { fontSize:15, color:C.text, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.full_name || 'Unnamed'), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, u.email || u.id?.slice(0,12))), u.is_admin && React.createElement("div", {style: { ...mono, fontSize:12, color:AC.goldDark, background:'#EEF2FF', border:'1px solid #E8B931', padding:'4px 10px', borderRadius:100 }}, 'Admin'))
                         )), users.length === 0 && React.createElement("div", {style: { color:C.dim, fontSize:15 }}, 'No users yet.')), React.createElement("div", {className: "card", style: { padding:'28px' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:20 }}, 'Quick actions'), React.createElement("div", {style: { display:'flex', flexDirection:'column', gap:10 }}, [
-                            { label:'Manage Users', desc:'Grant or revoke Pro', tab:'users', icon:'◱' },
+                            { label:'Manage Users', desc:'Search and manage accounts', tab:'users', icon:'◱' },
                             { label:'View CFI Results', desc:'Filter and delete assessments', tab:'cfi', icon:'◎' },
                             { label:'Teams', desc:'Seats, on/off and report threshold', tab:'organisations', icon:'⬡' },
-                            { label:'Edit Pricing', desc:'Pro price and Paystack key', tab:'pricing', icon:'₦' },
+                            { label:'Access Requests', desc:'Review requests and grant individual access', tab:'requests', icon:'\u2709' },
                           ].map((a,i) => (
                             React.createElement("button", {key: i, onClick: () => setTab(a.tab), style: {
                               display:'flex', alignItems:'center', gap:12,
@@ -6766,22 +6248,16 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                               border:`1px solid ${C.border}`, borderRadius:8,
                               cursor:'pointer', textAlign:'left', transition:'border-color 0.2s',
                             }, onMouseEnter: e => e.currentTarget.style.borderColor=C.borderBright, onMouseLeave: e => e.currentTarget.style.borderColor=C.border}, React.createElement("span", {style: { ...mono, fontSize:16, color:C.cyan }}, a.icon), React.createElement("div", null, React.createElement("div", {style: { fontSize:15, color:C.text, fontWeight:500 }}, a.label), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, a.desc)))
-                          )))), React.createElement("div", {className: "card", style: { padding:'28px', borderColor:'#E8B931' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:20 }}, 'Revenue snapshot'), [
-                          { label:'Pro Price', value:`₦${(proPrice/100).toLocaleString()}`, color:C.cyan },
-                          { label:'Est. Pro Revenue', value:`₦${((proUsers.length * proPrice)/100).toLocaleString()}`, color:AC.goldDark },
-                          { label:'Pro Conversion', value:`${users.length ? Math.round(proUsers.length/users.length*100) : 0}%`, color:AC.goldDark },
-                        ].map((r,i) => (
-                          React.createElement("div", {key: i, style: { display:'flex', justifyContent:'space-between', padding:'10px 0', borderBottom:`1px solid ${C.border}` }}, React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, r.label.toUpperCase()), React.createElement("div", {style: { ...syne, fontSize:16, fontWeight:700, color:r.color, overflowWrap:'break-word', minWidth:0}}, r.value))
-                        )), React.createElement("button", {className: "btn-outline", style: { fontSize:13, marginTop:16 }, onClick: () => setTab('pricing')}, 'Edit Pricing →'))))
+                          )))), React.createElement("div", {className: "card", style: { padding:'28px', borderColor:'#E8B931' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:20 }}, 'Individual access'), React.createElement("div", {style: { fontSize:14, color:C.muted, lineHeight:1.7, marginBottom:16 }}, 'Review feature access requests, confirm payments and grant access to one feature at a time.'), React.createElement("button", {className: "btn-outline", style: { fontSize:13, marginTop:4 }, onClick: () => setTab('requests')}, 'Open Individual Access Requests →'))))
                 ), tab === 'users' && (
-                  React.createElement("div", null, React.createElement("div", {style: { display:'flex', gap:12, marginBottom:20, flexWrap:'wrap', alignItems:'center' }}, React.createElement("input", {value: userSearch, onChange: e => setUserSearch(e.target.value), placeholder: "Search by name or email...", style: { flex:1, minWidth:200, fontSize:15 }}), React.createElement("div", {style: { display:'flex', gap:4, background:C.deep, padding:4, borderRadius:8 }}, ['all','pro','free'].map(f => (
-                          React.createElement("button", {key: f, onClick: () => setProFilter(f), style: {
-                            padding:'8px 14px', background:proFilter===f?C.surface:'transparent',
-                            border:proFilter===f?`1px solid ${C.borderBright}`:'1px solid transparent',
-                            color:proFilter===f?C.cyan:C.muted,
+                  React.createElement("div", null, React.createElement("div", {style: { display:'flex', gap:12, marginBottom:20, flexWrap:'wrap', alignItems:'center' }}, React.createElement("input", {value: userSearch, onChange: e => setUserSearch(e.target.value), placeholder: "Search by name or email...", style: { flex:1, minWidth:200, fontSize:15 }}), React.createElement("div", {style: { display:'flex', gap:4, background:C.deep, padding:4, borderRadius:8 }}, ['all','admin','member'].map(f => (
+                          React.createElement("button", {key: f, onClick: () => setRoleFilter(f), style: {
+                            padding:'8px 14px', background:roleFilter===f?C.surface:'transparent',
+                            border:roleFilter===f?`1px solid ${C.borderBright}`:'1px solid transparent',
+                            color:roleFilter===f?C.cyan:C.muted,
                             ...mono, fontSize:12, letterSpacing:'0.04em', cursor:'pointer', borderRadius:8,
                           }}, f)
-                        ))), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, filteredUsers.length, 'USERS')), React.createElement("div", {className: "card", style: { overflow:'hidden' }}, React.createElement("div", {style: { display:'grid', gridTemplateColumns:'1fr 1.5fr 80px 110px 200px', gap:12, padding:'14px 20px', borderBottom:`1px solid ${C.border}`, background:C.deep }}, ['NAME','EMAIL','Pro','JOINED','ACTIONS'].map(h => (
+                        ))), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, letterSpacing:'0.04em' }}, filteredUsers.length, 'USERS')), React.createElement("div", {className: "card", style: { overflow:'hidden' }}, React.createElement("div", {style: { display:'grid', gridTemplateColumns:'1fr 1.5fr 80px 110px 200px', gap:12, padding:'14px 20px', borderBottom:`1px solid ${C.border}`, background:C.deep }}, ['NAME','EMAIL','ROLE','JOINED','ACTIONS'].map(h => (
                           React.createElement("div", {key: h, style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted }}, h)
                         ))), React.createElement("div", {style: { maxHeight:560, overflowY:'auto' }}, filteredUsers.length === 0 && (
                           React.createElement("div", {style: { padding:'40px', textAlign:'center', color:C.dim, fontSize:15 }}, 'No users match filter.')
@@ -6790,15 +6266,10 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                             display:'grid', gridTemplateColumns:'1fr 1.5fr 80px 110px 200px', gap:12,
                             padding:'12px 20px', borderBottom:`1px solid ${C.border}`,
                             transition:'background 0.15s',
-                          }, onMouseEnter: e => e.currentTarget.style.background=C.deep, onMouseLeave: e => e.currentTarget.style.background='transparent'}, React.createElement("div", {style: { fontSize:14, color:C.text, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.full_name || 'N/A'), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.email || u.id?.slice(0,16)+'...'), React.createElement("div", null, u.is_pro
-                                ? React.createElement("span", {style: { ...mono, fontSize:12, color:AC.goldDark, background:'#EEF2FF', border:'1px solid #E8B931', padding:'4px 10px', borderRadius:100 }}, 'Pro')
-                                : React.createElement("span", {style: { ...mono, fontSize:12, color:C.dim, background:C.deep, border:`1px solid ${C.border}`, padding:'4px 10px', borderRadius:100 }}, '--')
-                              ), React.createElement("div", {style: { ...mono, fontSize:12, color:C.dim }}, u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}) : '--'), React.createElement("div", {style: { display:'flex', gap:6, flexWrap:'wrap' }}, React.createElement("button", {onClick: () => togglePro(u.id, u.is_pro), style: {
-                                ...mono, fontSize:12, padding:'8px 12px', borderRadius:8, cursor:'pointer',
-                                background: u.is_pro ? '#FEF2F2' : '#EEF2FF',
-                                border: u.is_pro ? '1px solid #FCA5A5' : '1px solid #E8B931',
-                                color: u.is_pro ? AC.error : AC.goldDark,
-                              }}, u.is_pro ? 'Revoke Pro' : 'Pro +'), React.createElement("button", {onClick: () => deleteUser(u.id), style: {
+                          }, onMouseEnter: e => e.currentTarget.style.background=C.deep, onMouseLeave: e => e.currentTarget.style.background='transparent'}, React.createElement("div", {style: { fontSize:14, color:C.text, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.full_name || 'N/A'), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.email || u.id?.slice(0,16)+'...'), React.createElement("div", null, u.is_admin
+                                ? React.createElement("span", {style: { ...mono, fontSize:12, color:AC.goldDark, background:'#EEF2FF', border:'1px solid #E8B931', padding:'4px 10px', borderRadius:100 }}, 'Admin')
+                                : React.createElement("span", {style: { ...mono, fontSize:12, color:C.dim, background:C.deep, border:`1px solid ${C.border}`, padding:'4px 10px', borderRadius:100 }}, 'Member')
+                              ), React.createElement("div", {style: { ...mono, fontSize:12, color:C.dim }}, u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}) : '--'), React.createElement("div", {style: { display:'flex', gap:6, flexWrap:'wrap' }}, React.createElement("button", {onClick: () => deleteUser(u.id), style: {
                                 ...mono, fontSize:12, padding:'8px 12px', borderRadius:8, cursor:'pointer',
                                 background:'#FEF2F2', border:'1px solid #FCA5A5', color:AC.error,
                               }}, '✕')))
@@ -6829,29 +6300,11 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                                 }}, 'Delete')))
                           );
                         }))))
-                ), tab === 'assessments' && React.createElement(AdminAssessmentsPanel, null), tab === 'pro' && (
-                  React.createElement("div", null, React.createElement("div", {style: { display:'flex', gap:16, marginBottom:24, flexWrap:'wrap' }}, React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'PRO subscribers'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:AC.goldDark, overflowWrap:'break-word', minWidth:0}}, proUsers.length)), React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'Conversion rate'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:C.cyan, overflowWrap:'break-word', minWidth:0}}, users.length ? Math.round(proUsers.length/users.length*100) : 0, '%')), React.createElement("div", {className: "card", style: { padding:'24px 28px', flex:'none' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.muted, marginBottom:10 }}, 'EST. REVENUE'), React.createElement("div", {style: { ...syne, fontSize:40, fontWeight:800, color:AC.success, overflowWrap:'break-word', minWidth:0}}, `₦${((proUsers.length * proPrice / 100)).toLocaleString()}`))), React.createElement("div", {className: "card", style: { overflow:'hidden' }}, React.createElement("div", {style: { display:'grid', gridTemplateColumns:'1fr 1.5fr 100px 120px', gap:16, padding:'14px 20px', borderBottom:`1px solid ${C.border}`, background:C.deep }}, ['NAME','EMAIL','STATUS','ACTION'].map(h => (
-                          React.createElement("div", {key: h, style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted }}, h)
-                        ))), React.createElement("div", {style: { maxHeight:480, overflowY:'auto' }}, proUsers.length === 0 && (
-                          React.createElement("div", {style: { padding:'40px', textAlign:'center', color:C.dim, fontSize:15 }}, 'No Pro subscribers yet.')
-                        ), proUsers.map((u,i) => (
-                          React.createElement("div", {key: u.id, style: {
-                            display:'grid', gridTemplateColumns:'1fr 1.5fr 100px 120px', gap:16,
-                            padding:'14px 20px', borderBottom:`1px solid ${C.border}`,
-                            transition:'background 0.15s',
-                          }, onMouseEnter: e => e.currentTarget.style.background=C.deep, onMouseLeave: e => e.currentTarget.style.background='transparent'}, React.createElement("div", {style: { fontSize:15, color:C.text, fontWeight:500 }}, u.full_name || 'N/A'), React.createElement("div", {style: { ...mono, fontSize:13, color:C.muted, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, u.email || u.id?.slice(0,16)), React.createElement("div", null, React.createElement("span", {style: { ...mono, fontSize:12, color:AC.goldDark, background:'#EEF2FF', border:'1px solid #E8B931', padding:'4px 10px', borderRadius:100 }}, 'Active PRO')), React.createElement("div", null, React.createElement("button", {onClick: () => togglePro(u.id, true), style: {
-                                ...mono, fontSize:12, padding:'8px 14px', cursor:'pointer',
-                                background:'#FEF2F2', border:'1px solid #FCA5A5',
-                                color:AC.error, borderRadius:8,
-                              }}, 'Revoke')))
-                        )))))
-                ), tab === 'organisations' && (
+                ), tab === 'assessments' && React.createElement(AdminAssessmentsPanel, null), tab === 'requests' && React.createElement(AdminFeatureRequests, null), tab === 'organisations' && (
                   React.createElement(window.NF_ORG.AdminTeamsPanel, {onChanged: loadAdminData})
                 ), tab === 'leads' && (
                   React.createElement(window.NF_LEADS.AdminLeadsPanel, null)
-                ), tab === 'pricing' && (
-                  React.createElement("div", {style: { display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(400px,100%),1fr))', gap:20 }}, React.createElement("div", {className: "card", style: { padding:'40px', position:'relative', overflow:'hidden', borderColor:'#E8B931' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.cyan, marginBottom:16 }}, 'PRO plan pricing'), React.createElement("div", {style: { ...syne, fontSize:18, fontWeight:800, color:C.text, marginBottom:8, overflowWrap:'break-word', minWidth:0}}, 'Edit Pro Price'), React.createElement("div", {style: { fontSize:15, color:C.muted, marginBottom:28, lineHeight:1.7 }}, 'Updates the price shown on the platform and passed to Paystack for payment processing.'), React.createElement("div", {style: { marginBottom:20 }}, React.createElement("div", {style: { ...mono, fontSize:12, letterSpacing:'0.04em', color:C.muted, marginBottom:8 }}, 'CURRENT PRICE (NAIRA)'), React.createElement("div", {style: { ...syne, fontSize:16, fontWeight:800, color:C.cyan, lineHeight:1.2, marginBottom:4, overflowWrap:'break-word', minWidth:0}}, `₦${(proPrice/100).toLocaleString()}`), React.createElement("div", {style: { ...mono, fontSize:12, color:C.muted }}, '=', proPrice.toLocaleString(), 'kobo')), React.createElement("div", {style: { marginBottom:20 }}, React.createElement("div", {style: { ...mono, fontSize:12, letterSpacing:'0.04em', color:C.muted, marginBottom:8 }}, 'NEW PRICE (₦)'), React.createElement("div", {style: { display:'flex', gap:12, alignItems:'center' }}, React.createElement("div", {style: { position:'relative', flex:1 }}, React.createElement("div", {style: { position:'absolute', left:16, top:'50%', transform:'translateY(-50%)', ...syne, fontSize:16, fontWeight:700, color:C.muted, overflowWrap:'break-word', minWidth:0}}, '₦'), React.createElement("input", {type: "number", value: priceInput, onChange: e => setPriceInput(e.target.value), style: { paddingLeft:36, fontSize:16, ...syne, fontWeight:700, overflowWrap:'break-word', minWidth:0}, min: "100", step: "100"})), React.createElement("button", {className: "btn-primary", onClick: savePrice, style: { whiteSpace:'nowrap' }}, priceSaved ? '✓ Saved!' : 'Save Price'))), React.createElement("div", {style: { padding:'20px', background:C.deep, borderRadius:8, border:`1px solid ${C.border}` }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:C.muted, marginBottom:8 }}, 'Paystack integration'), React.createElement("div", {style: { fontSize:15, color:C.muted, lineHeight:1.7 }}, 'Live key:', React.createElement("span", {style: { color:C.cyan, fontFamily:'monospace' }}, 'loaded from platform_settings at runtime'), React.createElement("br", null), 'Currency: NGN · Gateway: Paystack inline · Verified server-side'))), React.createElement("div", {className: "card", style: { padding:'40px', position:'relative', overflow:'hidden', borderColor:'#E8B931', gridColumn:'1 / -1' }}, React.createElement("div", {style: { ...mono, fontSize:13, letterSpacing:'0.04em', color:AC.goldDark, marginBottom:16 }}, 'Payment gateway'), React.createElement("div", {style: { ...syne, fontSize:18, fontWeight:800, color:C.text, marginBottom:8, overflowWrap:'break-word', minWidth:0}}, 'Paystack Public Key'), React.createElement("div", {style: { fontSize:15, color:C.muted, marginBottom:28, lineHeight:1.7 }}, 'Your Paystack public key (pk_live_... or pk_test_...). Stored in platform_settings and loaded at runtime, so no redeploy is needed.'), React.createElement("div", {style: { display:'flex', gap:12, alignItems:'center' }}, React.createElement("input", {type: "text", value: paystackKeyInput, onChange: e => setPaystackKeyInput(e.target.value), placeholder: 'pk_live_...', style: { flex:1, fontSize:15, fontFamily:'monospace', letterSpacing:'0.02em', overflowWrap:'break-word', minWidth:0 }}), React.createElement("button", {className: "btn-primary", onClick: savePaystackKey, style: { whiteSpace:'nowrap' }}, keySaved ? '✓ Saved!' : 'Save Key')), paystackKeyInput && React.createElement("div", {style: { marginTop:16, padding:'12px 16px', background:C.deep, borderRadius:8, border:`1px solid ${C.border}`, ...mono, fontSize:13, color:C.muted }}, 'Active: ', React.createElement("span", {style: { color:AC.goldDark }}, paystackKeyInput.slice(0,12), '...', paystackKeyInput.slice(-6)))))
-                                ))
+                ), tab === 'features' && React.createElement(AdminFeatureManagement, null))
             )))
       );
     }
@@ -7179,29 +6632,35 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const [authLoading, setAuthLoading] = useState(false);
       const [session, setSession] = useState(null);       // JWT session for Edge Function calls
 
-      const [isPro, setIsPro] = useState(false);
+      // Individual feature access. The database decides (RLS and has_feature_access); this state only drives the interface.
+      const [accessSet, setAccessSet] = useState({});
+      const [requestsByFeature, setRequestsByFeature] = useState({});
+      const [requestFeatureId, setRequestFeatureId] = useState(null);
+      const loadAccess = async (u) => {
+        try {
+          const [a, r] = await Promise.all([
+            sb.from('user_feature_access').select('feature_id,access_status,expires_at').eq('user_id', u.id),
+            sb.from('feature_access_requests').select('feature_id,request_status,access_status').eq('user_id', u.id),
+          ]);
+          setAccessSet(NFAccess.buildAccessSet(a.data || []));
+          const m = {};
+          (r.data || []).forEach(x => { if (x.access_status !== 'Active' && ['Pending', 'Contacted', 'Approved'].indexOf(x.request_status) !== -1) m[x.feature_id] = x.request_status; });
+          setRequestsByFeature(m);
+        } catch (e) { console.error('[LOAD ACCESS ERROR]', e); }
+      };
       const [cfiResult, setCfiResult] = useState(null);
       const [claimNotice, setClaimNotice] = useState(null);   // result of moving an anonymous assessment into the account
       useEffect(() => { if (!claimNotice) return undefined; const t = setTimeout(() => setClaimNotice(null), 12000); return () => clearTimeout(t); }, [claimNotice]);
       const [cfiHistory, setCfiHistory] = useState([]);   // full CFI attempt history, oldest→newest, for change
       const [lessonProgress, setLessonProgress] = useState({});
-      // Display defaults only. The authoritative price is platform_settings on
-      // the server and the verify-payment edge function re-checks the amount.
-      const [proPrice, setProPrice] = useState(600000);
-      const [paystackKey, setPaystackKey] = useState('pk_live_dfa71eca29f942cadc337cb8e41834857e2b129b');
-
-      // Load platform settings from Supabase on mount
-      useEffect(()=>{
-        getPlatformSetting('pro_price').then(val=>{
-          if (val) {
-            const p = parseInt(val);
-            if (!isNaN(p)) { setProPrice(p); }
-          }
+      // Feature catalogue (public read). Falls back to the built-in defaults if the table is not reachable.
+      const [features, setFeatures] = useState(NFAccess.FALLBACK_FEATURES);
+      useEffect(() => {
+        sb.from('features').select('*').then(({ data, error }) => {
+          if (error || !data || !data.length) return;
+          const m = {}; data.forEach(f => { m[f.id] = f; }); setFeatures(m);
         });
-        getPlatformSetting('paystack_public_key').then(val=>{
-          if (val) { setPaystackKey(val); }
-        });
-      },[]);
+      }, []);
 
       // Auth
       useEffect(()=>{
@@ -7233,13 +6692,14 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             // Upsert profile on first confirmed sign-in (covers email confirmation flow)
             const u = session.user;
             const name = u.user_metadata?.full_name || '';
+            // is_pro is a legacy column kept so profile creation keeps working. Nothing reads it for access any more.
             sb.from('profiles').upsert({ id: u.id, full_name: name, is_pro: false }, { onConflict: 'id', ignoreDuplicates: true }).then(()=>{});
           }
           const u = session?.user || null;
           setSession(session || null);
           setUser(u);
           if (u) loadUser(u);
-          else { setIsPro(false); setLessonProgress({}); setAuthLoading(false); }
+          else { setAccessSet({}); setRequestsByFeature({}); setLessonProgress({}); setAuthLoading(false); }
         });
         return ()=>subscription.unsubscribe();
       },[]);
@@ -7256,12 +6716,10 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
           // account first (server-side, single use), so it is part of the history loaded just below.
           let claimed = null;
           try { claimed = await nfAnon.claim(); } catch (_) {}
-          const [prof, lp] = await Promise.all([getProfile(u.id), loadLessonProgress(u.id)]);
+          const [prof, lp] = await Promise.all([getProfile(u.id), loadLessonProgress(u.id), loadAccess(u)]);
           if (prof) {
             setProfile(prof);
-            // Admins get full platform access (Pro) without needing is_pro set on their profile row.
-            const isAdmin = prof.is_admin === true;
-            setIsPro(isAdmin || !!prof.is_pro);
+            // Admins see every feature in the interface. The database applies the same rule through has_feature_access.
           }
           setLessonProgress(lp);
           // Load full CFI-2.0 history from Supabase (needed for change, not just the latest result).
@@ -7283,7 +6741,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
 
       const handleSignOut = async () => {
         await sb.auth.signOut();
-        setUser(null); setProfile(null); setIsPro(false); setLessonProgress({}); setCfiResult(null); setCfiHistory([]);
+        setUser(null); setProfile(null); setAccessSet({}); setRequestsByFeature({}); setLessonProgress({}); setCfiResult(null); setCfiHistory([]);
       };
 
       // Opens the auth modal on a specific tab (e.g. 'signup' or 'login'). Used by
@@ -7315,10 +6773,12 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         if (data) setCfiHistory([...data].reverse()); // oldest → newest, same shape as loadUser
       };
 
-      const viewProps = { refreshCfiHistory, authLoading, setView, user, session, paystackKey, setShowAuth, openAuth, isPro, setIsPro, cfiResult, setCfiResult, cfiHistory, lessonProgress, setLessonProgress, proPrice };
+      const accessCtx = { features, accessSet, isAdmin: profile?.is_admin === true };
+      const openRequestModal = (fid) => setRequestFeatureId(fid);
+      const viewProps = { refreshCfiHistory, authLoading, setView, user, session, setShowAuth, openAuth, cfiResult, setCfiResult, cfiHistory, lessonProgress, setLessonProgress, accessCtx, requestsByFeature, openRequestModal, refreshAccess: () => (user ? loadAccess(user) : Promise.resolve()) };
 
       return (
-        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), claimNotice && React.createElement("div", {role:'status', style:{position:'fixed', top:72, left:12, right:12, maxWidth:560, margin:'0 auto', zIndex:950, padding:'14px 44px 14px 18px', borderRadius:14, background: claimNotice.ok ? '#0A2A6B' : '#FFF6DB', color: claimNotice.ok ? '#FFFFFF' : '#111827', border:'1px solid #E8B931', fontSize:14, lineHeight:1.6, boxShadow:'0 6px 24px rgba(0,0,0,0.25)'}}, claimNotice.ok ? 'Your email is verified and your CFI results are saved to your account. Welcome to your dashboard.' : 'We could not add your earlier anonymous result to your account because its save window has ended. You can retake the CFI any time.', React.createElement("button", {onClick:()=>setClaimNotice(null), 'aria-label':'Dismiss', style:{position:'absolute', top:8, right:10, background:'none', border:'none', color:'inherit', fontSize:20, cursor:'pointer'}}, '\u00d7')), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='record'      && React.createElement(ThinkingRecordView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='pressure'    && React.createElement(PressureModeView, viewProps), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView, onPriceChange: setProPrice})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
+        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, requestFeatureId && React.createElement(RequestAccessModal, {feature: features[requestFeatureId] || NFAccess.FALLBACK_FEATURES[requestFeatureId] || { id: requestFeatureId, name: 'this feature' }, user, profile, onClose: () => setRequestFeatureId(null), onSubmitted: (fid) => setRequestsByFeature(p => ({ ...p, [fid]: 'Pending' }))}), showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), claimNotice && React.createElement("div", {role:'status', style:{position:'fixed', top:72, left:12, right:12, maxWidth:560, margin:'0 auto', zIndex:950, padding:'14px 44px 14px 18px', borderRadius:14, background: claimNotice.ok ? '#0A2A6B' : '#FFF6DB', color: claimNotice.ok ? '#FFFFFF' : '#111827', border:'1px solid #E8B931', fontSize:14, lineHeight:1.6, boxShadow:'0 6px 24px rgba(0,0,0,0.25)'}}, claimNotice.ok ? 'Your email is verified and your CFI results are saved to your account. Welcome to your dashboard.' : 'We could not add your earlier anonymous result to your account because its save window has ended. You can retake the CFI any time.', React.createElement("button", {onClick:()=>setClaimNotice(null), 'aria-label':'Dismiss', style:{position:'absolute', top:8, right:10, background:'none', border:'none', color:'inherit', fontSize:20, cursor:'pointer'}}, '\u00d7')), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='record'      && React.createElement(ThinkingRecordView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='pressure'    && React.createElement(PressureModeView, viewProps), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
       );
     }
 
