@@ -183,5 +183,17 @@
       "source": "/verify/:id",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/human-intelligence-ai",
+      "destination": "/thinking",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-use-ai-without-losing-critical-thinking",
+      "destination": "/blog",
+      "permanent": true
+    }
   ]
 }
