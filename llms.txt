@@ -11,7 +11,6 @@ NeuralFusion was founded by Life Edet. Its focus is human cognitive agency: deve
 - [Thinking & the Four Thinking Modes Framework](https://tryneuralfusion.com/thinking): Analytical, Intuitive, Associative, Reflective
 - [Decision-Making](https://tryneuralfusion.com/decision-making): structured decision-making under pressure
 - [CFI Methodology](https://tryneuralfusion.com/methodology): what the CFI measures, does not measure, and its current limitations
-- [Human Intelligence & AI](https://tryneuralfusion.com/human-intelligence-ai): human cognitive agency and independent judgment
 
 ## Pathways
 
