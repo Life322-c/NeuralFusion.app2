@@ -39,13 +39,6 @@
     <priority>0.8</priority>
   </url>
 
-  <url>
-    <loc>https://tryneuralfusion.com/human-intelligence-ai</loc>
-    <lastmod>2026-11-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
   <!-- Commercial pathways -->
   <url>
     <loc>https://tryneuralfusion.com/organisations</loc>
@@ -165,13 +158,6 @@
 
   <url>
     <loc>https://tryneuralfusion.com/blog/signs-of-cognitive-fragmentation</loc>
-    <lastmod>2026-11-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://tryneuralfusion.com/blog/how-to-use-ai-without-losing-critical-thinking</loc>
     <lastmod>2026-11-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
