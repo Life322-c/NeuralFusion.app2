@@ -308,14 +308,7 @@ const { useState, useEffect, useCallback, useRef, useMemo } = React;
       return Math.round(0.6 * (100 - scores.C) + 0.4 * imbalance);
     }
     // Display metadata for the derived measure. Kept out of CFI_MODES so no loop over modes or scales ever treats it as a scored scale.
-    const CFI_FRAGMENTATION_META = { name: 'Fragmentation', means: 'How much of your thinking works in separate pieces instead of together. Lower means your ways of thinking are used more evenly and checked against each other.' };
     // Plain-language reading of the number. Descriptive wording only, never a clinical label.
-    function cfiFragmentationText(f) {
-      if (f < 25) return 'Your four ways of thinking mostly work together.';
-      if (f < 50) return 'Some of your thinking works in separate pieces.';
-      if (f < 75) return 'A good deal of your thinking works in separate pieces.';
-      return 'Most of your thinking works in separate pieces.';
-    }
 
     // The scale this person reported using least often, and the lesson that practises it.
     // This is a place to start practising, never a verdict. Ties go to the first scale in A, I, S, R, C order.
@@ -334,70 +327,7 @@ const { useState, useEffect, useCallback, useRef, useMemo } = React;
     }
     // Draws the shareable result card to a canvas and returns a PNG Blob (or null if canvas is unavailable).
     // Names and numbers come straight from the result. The wording is descriptive, never a diagnosis.
-    function nfBuildShareImage(result) {
-      return new Promise((resolve) => {
-        try {
-          const W = 1080, H = 1350;
-          const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-          const g = cv.getContext('2d'); if (!g) { resolve(null); return; }
-          const sc = result.scores, lead = CFI_MODES[cfiLeadMode(sc)], low = CFI_MODES[result.lowest];
-          const sans = "'Satoshi','DM Sans',Arial,sans-serif", head = "'Syne','Clash Display',Arial,sans-serif";
-          g.fillStyle = '#0A1D4A'; g.fillRect(0, 0, W, H);
-          g.fillStyle = '#E8B931'; g.fillRect(0, 0, W, 14);
-          const wrap = (text, x, y, maxW, lh) => {
-            const words = text.split(' '); let line = '';
-            words.forEach((w) => {
-              const t = line ? line + ' ' + w : w;
-              if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t;
-            });
-            if (line) { g.fillText(line, x, y); y += lh; }
-            return y;
-          };
-          g.textBaseline = 'alphabetic';
-          g.fillStyle = '#E8B931'; g.font = '700 30px ' + sans; g.fillText('NEURALFUSION  ·  MY THINKING RESULT', 80, 120);
-          g.fillStyle = '#FFFFFF'; g.font = '800 88px ' + head; g.fillText(lead.tag, 80, 250);
-          g.fillStyle = 'rgba(255,255,255,0.82)'; g.font = '500 38px ' + sans;
-          g.fillText('I lean on ' + lead.name + ' thinking.', 80, 320);
-          g.fillStyle = '#FFD76A'; g.font = '700 44px ' + sans;
-          let y = wrap('My blind spot: ' + low.name + '.', 80, 400, W - 160, 56);
-          g.fillStyle = 'rgba(255,255,255,0.82)'; g.font = '400 34px ' + sans;
-          y = wrap(low.cost, 80, y + 6, W - 160, 48);
-          // score bars
-          const rows = CFI_MODE_ORDER.map((s) => [CFI_MODES[s].name, sc[s]]).concat([['Coordination', sc.C]]);
-          let by = Math.max(y + 50, 760);
-          rows.forEach((r) => {
-            g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = '600 30px ' + sans; g.fillText(r[0], 80, by);
-            g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(380, by - 26, 520, 22);
-            g.fillStyle = '#E8B931'; g.fillRect(380, by - 26, Math.max(4, 5.2 * r[1]), 22);
-            g.fillStyle = '#FFFFFF'; g.font = '700 30px ' + sans; g.fillText(String(r[1]), 930, by);
-            by += 64;
-          });
-          g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '400 26px ' + sans;
-          g.fillText('Self-reported. Not a diagnosis or a measure of intelligence.', 80, by + 20);
-          g.fillStyle = '#E8B931'; g.fillRect(0, H - 170, W, 170);
-          g.fillStyle = '#0A1D4A'; g.font = '800 44px ' + head; g.fillText('Which mode do you lean on?', 80, H - 94);
-          g.font = '600 32px ' + sans; g.fillText('Free 8-minute test: tryneuralfusion.com/cfi', 80, H - 44);
-          cv.toBlob((b) => resolve(b || null), 'image/png');
-        } catch (e) { resolve(null); }
-      });
-    }
     // Saves a calendar reminder (all-day .ics, works in Apple, Google and Outlook calendars) for the next CFI.
-    function nfDownloadRetestReminder(days) {
-      const d = new Date(); d.setDate(d.getDate() + days);
-      const e = new Date(d); e.setDate(e.getDate() + 1);
-      const f = (x) => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NeuralFusion//CFI Retest//EN', 'BEGIN:VEVENT',
-        'UID:nf-retest-' + Date.now() + '@tryneuralfusion.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''),
-        'DTSTART;VALUE=DATE:' + f(d), 'DTEND;VALUE=DATE:' + f(e),
-        'SUMMARY:Retake your NeuralFusion CFI',
-        'DESCRIPTION:Retake the CFI to see whether your practice changed how you reported thinking. https://tryneuralfusion.com/cfi',
-        'URL:https://tryneuralfusion.com/cfi', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Retake your NeuralFusion CFI', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'neuralfusion-retake.ics';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      return d;
-    }
 
     // Rebuild a result object from a saved cfi2_results row (so every reload shows exactly what was saved).
     function cfiResultFromRow(r) {
@@ -789,33 +719,10 @@ No perfection is required at this stage. Awareness itself is progress.` }
       try { const {data} = await sb.from('platform_settings').select('value,text_value').eq('key',key).maybeSingle(); return data?.text_value ?? data?.value ?? null; } catch(_){ return null; }
     };
     // Both writers return { ok, error } so callers can surface failures.
-    const setPlatformSetting = async (key, value) => {
-      try {
-        const { error } = await sb.from('platform_settings').upsert({key, value},{onConflict:'key'});
-        if (error) { console.error('[platform_settings write]', key, error); return { ok:false, error }; }
-        return { ok:true };
-      } catch(e){ console.error('[platform_settings write]', key, e); return { ok:false, error:e }; }
-    };
-    const setTextSetting = async (key, text_value) => {
-      try {
-        const { error } = await sb.from('platform_settings').upsert({key, text_value},{onConflict:'key'});
-        if (error) { console.error('[platform_settings write]', key, error); return { ok:false, error }; }
-        return { ok:true };
-      } catch(e){ console.error('[platform_settings write]', key, e); return { ok:false, error:e }; }
-    };
 
     // ── NEURAL VISUAL ─────────────────────────────────────────────────
 
     // ── SCAN LINE EFFECT ──────────────────────────────────────────────
-    function ScanLine() {
-      return (
-        React.createElement("div", {style: { position:'absolute', inset:0, overflow:'hidden', pointerEvents:'none', borderRadius:'inherit' }}, React.createElement("div", {style: {
-            position:'absolute', left:0, right:0, height:1,
-            background:'linear-gradient(90deg, transparent, rgba(232,185,49,0.3), transparent)',
-            animation:'scanH 4s ease-in-out infinite',
-          }}))
-      );
-    }
 
     // ── BRAIN MODE CARD ───────────────────────────────────────────────
 
@@ -1173,11 +1080,10 @@ No perfection is required at this stage. Awareness itself is progress.` }
       // remain unchanged and reachable, only the anonymous label set differs).
       const navItems = user ? [
         { v:'home', label:'Home' },
-        { v:'protocol', label: awaitingReview > 0 ? 'Decision Room ●' : 'Decision Room' },
-        { v:'feed', label:'Thinking Feed' },
-        { v:'record', label:'Thinking Mirror' },
-        { v:'lessons', label:'Development' },
-        { v:'analytics', label:'My Profile' },
+        { v:'cfi', label:'My Assessment' },
+        { v:'lessons', label:'Training' },
+        { v:'practice', label: awaitingReview > 0 ? 'Practice ●' : 'Practice' },
+        { v:'analytics', label:'My Progress' },
         hasOrg ? { v:'org', label:'My Team' } : { v:'teams', label:'For Teams' },
         ...(profile?.is_admin === true ? [{ v:'admin', label:'⚙ Admin' }] : []),
       ] : [
@@ -1291,16 +1197,15 @@ No perfection is required at this stage. Awareness itself is progress.` }
     function BottomNav({ view, setView, user, hasOrg }) {
       const items = user ? [
         { v:'home', symbol:'\u2302', label:'Home' },
-        { v:'protocol', symbol:'\u25C8', label:'Decide' },
-        { v:'feed', symbol:'\u25CE', label:'Feed' },
-        { v:'record', symbol:'\u25D0', label:'Mirror' },
-        { v:'lessons', symbol:'\u25B2', label:'Develop' },
-        { v:'analytics', symbol:'\u25CB', label:'Profile' },
+        { v:'cfi', symbol:'\u25CE', label:'Assess' },
+        { v:'lessons', symbol:'\u25B2', label:'Train' },
+        { v:'practice', symbol:'\u25C8', label:'Practice' },
+        { v:'analytics', symbol:'\u25CB', label:'Progress' },
       ] : [
         { v:'home', symbol:'\u2302', label:'Home' },
-        { v:'cfi', symbol:'\u25CE', label:'Test' },
-        { v:'lessons', symbol:'\u25B2', label:'Lessons' },
-        { v:'teams', symbol:'\u2B21', label:'Teams' },
+        { v:'cfi', symbol:'\u25CE', label:'Assess' },
+        { v:'lessons', symbol:'\u25B2', label:'Train' },
+        { v:'practice', symbol:'\u25C8', label:'Practice' },
       ];
       const [awaitingReview, setAwaitingReview] = useState(0);
       // Lets the footer reserve room for the fixed bar so it never covers content.
@@ -1375,7 +1280,6 @@ const H = {
 };
 const hDisplay = { fontFamily: "'Clash Display','Syne',sans-serif" };
 const hBody    = { fontFamily: "'Satoshi','DM Sans',sans-serif" };
-const hMono    = { fontFamily: "'Space Mono',monospace" };
 
 
 /** Shared radial diagram: four cognitive nodes around a center. Used in
@@ -1520,7 +1424,7 @@ const NF_CONTEXTS = [
   { id: 'other', label: 'Other', examples: NF_EXAMPLES },
 ];
 // Signed-in navigation: routes that live inside a section highlight that section.
-const NF_NAV_ALIAS = { decisions: 'protocol', pressure: 'protocol', cfi: 'analytics' };
+const NF_NAV_ALIAS = { decisions: 'practice', protocol: 'practice', feed: 'home' };
 
 // Curated challenge library. To add one: append an object (unique id, 3 options).
 // The daily pick rotates through this list by calendar date, so it never changes on refresh.
@@ -1562,14 +1466,14 @@ const NF_CHALLENGES = [
     application: 'Is there a decision where other people\'s opinions are louder than your own?',
     seed: 'Other people have strong opinions about a decision I face and I want to clarify what I actually want.' },
   { id: 'ai-answer', title: 'THE CONFIDENT ANSWER', mode: 'analytical', minutes: 3, difficulty: 'Medium',
-    scenario: 'An AI tool gives you a confident, well-written summary of a market you plan to enter. It cites no sources.',
+    scenario: 'A report from an unfamiliar source gives you a confident, well-written summary of a market you plan to enter. It cites no sources.',
     options: [
-      { key: 'a', label: 'Use it as a starting point, then verify the claims that my plan depends on.', feedback: 'This uses the speed of the tool and keeps responsibility with you. It costs time, but only for the claims that matter.' },
+      { key: 'a', label: 'Use it as a starting point, then verify the claims that my plan depends on.', feedback: 'This uses the speed of the report and keeps responsibility with you. It costs time, but only for the claims that matter.' },
       { key: 'b', label: 'Trust it. It reads as accurate and consistent.', feedback: 'Fluent writing is not evidence. A wrong claim can sound exactly as sure as a right one.' },
       { key: 'c', label: 'Ignore it and do all the research myself.', feedback: 'You avoid the risk of errors, but you also give up a useful map. The balance is knowing which parts to check.' }],
     explanation: 'Confidence is not evidence. The skill is separating what you have checked from what you have only read.',
-    application: 'Is there something an AI or another source told you recently that you have not verified?',
-    seed: 'I received information from an AI tool and I need to evaluate whether to rely on it.' },
+    application: 'Is there something you were told recently that you have not verified?',
+    seed: 'I received information from a source I do not know well and I need to evaluate whether to rely on it.' },
   { id: 'loud-option', title: 'THE LOUD OPTION', mode: 'reflective', minutes: 4, difficulty: 'Medium',
     scenario: 'In a meeting, the most senior person strongly favours Plan A. You have doubts, and nobody else has spoken.',
     options: [
@@ -1686,11 +1590,6 @@ function nfPad2(n) { return String(n).padStart(2, '0'); }
 function nfLocalDate(d) { const x = d || new Date(); return x.getFullYear() + '-' + nfPad2(x.getMonth() + 1) + '-' + nfPad2(x.getDate()); }
 function nfDayNumber(s) { const p = s.split('-').map(Number); return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
 function nfAddDays(s, n) { const p = s.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + '-' + nfPad2(d.getUTCMonth() + 1) + '-' + nfPad2(d.getUTCDate()); }
-function nfChallengeForDate(dateStr) {
-  const len = NF_CHALLENGES.length;
-  const n = nfDayNumber(dateStr) - nfDayNumber(NF_FEED_ANCHOR);
-  return NF_CHALLENGES[((n % len) + len) % len];
-}
 // Library: Supabase table thinking_challenges (auto-published by date). Falls back to the built-in set if it cannot load.
 let NF_LIB_CACHE = null;
 const nfLoadLibrary = async () => {
@@ -1759,21 +1658,6 @@ function nfFollowUps(decisions, today) {
   return out.slice(0, 2);
 }
 
-// Thinking Mirror: observations only from saved records, always phrased as questions, never as traits.
-function nfMirrorObservations(decisions) {
-  const out = [];
-  if (decisions.length < 2) return out;
-  const tens = decisions.filter(d => d.key_uncertainty);
-  if (tens.length >= 2) out.push({ key: 'tension:' + tens.length + '/' + decisions.length, basis: tens.length + ' of ' + decisions.length + ' saved sessions',
-    text: 'In ' + tens.length + ' of your ' + decisions.length + ' saved sessions, your reasoning and your instincts pulled toward different ideas. Would you like to reopen one and look at the gap?' });
-  const open = decisions.filter(d => d.status === 'open');
-  if (open.length >= 2) out.push({ key: 'open:' + open.length, basis: open.length + ' open decisions',
-    text: 'You have ' + open.length + ' open decisions. Has anything changed on any of them since you saved them?' });
-  const lessons = decisions.filter(d => d.lesson_learned && d.lesson_learned.trim());
-  if (lessons.length >= 2) out.push({ key: 'lessons:' + lessons.length, basis: lessons.length + ' written lessons',
-    text: 'You wrote a lesson on ' + lessons.length + ' reviewed decisions. Would it help to reread them before your next one?' });
-  return out.slice(0, 2);
-}
 
 // ── Home: practice stats and the ONE recommended next action (pure; built only from records already loaded) ──
 const NF_RETEST_DAYS = 28; // a retest is suggested this many days after the latest verified CFI result
@@ -1804,116 +1688,13 @@ function nfNextAction({ hasCfi, cfiHistory, completedLessons, decisions, rows, t
   return { key: 'rest', title: "Today's practice is done", text: 'Your work is saved. Come back tomorrow for a new challenge, or work through a decision now.', cta: 'Work through a decision', act: 'decision' };
 }
 
-// ── NeuralFusion Thinking Passport (Step 6). Levels are computed and issued ON THE SERVER (passport_sync, see
-// migration_passport.sql); the browser only displays what the server returns. Until the migration is applied this
-// returns null and every Passport surface simply renders nothing. It shows practice, never intelligence.
-let NF_PP = { uid: null, at: 0, p: null };
-const nfPassportInvalidate = () => { NF_PP = { uid: null, at: 0, p: null }; };
-const nfPassportSync = (uid) => {
-  if (NF_PP.p && NF_PP.uid === uid && Date.now() - NF_PP.at < 20000) return NF_PP.p;
-  NF_PP = { uid, at: Date.now(), p: null };
-  NF_PP.p = (async () => {
-    try {
-      const { data, error } = await sb.rpc('passport_sync');
-      if (error || !data || !data.ok) { if (error) console.warn('[PASSPORT]', error.message); return null; }
-      (data.new_levels || []).forEach(l => {
-        const lv = (data.levels || []).find(x => x.level === l);
-        nfEvent('passport_level_reached', { level: l });
-        nfNotify('You reached Level ' + l + (lv ? ' \u2014 ' + lv.name : '') + '.');
-      });
-      return data;
-    } catch (e) { console.warn('[PASSPORT]', e && e.message); return null; }
-  })();
-  return NF_PP.p;
-};
-function NFPassportPanel({ pp, t, mode, setView, lessonsDone, lessonsTotal }) {
-  const E = React.createElement;
-  if (!pp || !pp.levels) return null;
-  const cur = pp.levels.find(x => x.level === pp.current_level) || null;
-  const nxt = pp.levels.find(x => x.level === pp.next_level) || null;
-  const metN = nxt ? nxt.requirements.filter(r => r.met).length : 0;
-  const c = pp.counts || {};
-  const box = { border: '1px solid ' + t.border, borderLeft: '3px solid ' + t.accent, borderRadius: 8, padding: '20px 18px', background: t.bg };
-  const eyebrow = { fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: '0.14em', color: t.muted, margin: '0 0 10px' };
-  const title = { fontFamily: "'Clash Display','Syne',sans-serif", fontWeight: 600, fontSize: 'clamp(20px,4.5vw,26px)', lineHeight: 1.2, color: t.ink, margin: '0 0 6px' };
-  const small = { fontSize: 14, lineHeight: 1.6, color: t.muted, margin: '0 0 12px' };
-  const heading = cur ? 'Level ' + cur.level + ' \u2014 ' + cur.name : 'Not started';
-  const nextLine = nxt ? 'Next: Level ' + nxt.level + ' \u2014 ' + nxt.name + '. ' + metN + ' of ' + nxt.requirements.length + ' requirements met.' : 'You have reached every level.';
-  if (mode === 'compact') {
-    return E("div", { style: box, role: 'region', 'aria-label': 'Thinking Passport' },
-      E("p", { style: eyebrow }, 'YOUR THINKING PASSPORT'),
-      E("h2", { style: title }, heading),
-      E("p", { style: small }, nextLine),
-      E("button", { className: "nf-home-cta-outline", onClick: () => { nfEvent('thinking_record_opened', { source: 'passport' }); setView('record'); } }, 'View Thinking Record'));
-  }
-  const stat = (k, v) => E("div", { key: k, style: { padding: '8px 0', borderTop: '1px solid ' + t.border, display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 15, color: t.ink } }, E("span", { style: { color: t.muted } }, k), E("span", { style: { fontWeight: 600, textAlign: 'right' } }, v));
-  const fmt = (r) => r.need === 1 ? (r.met ? 'Done' : 'Not yet') : r.have + ' of ' + r.need;
-  return E("div", { style: box, role: 'region', 'aria-label': 'Thinking Passport' },
-    E("p", { style: eyebrow }, 'NEURALFUSION THINKING PASSPORT'),
-    E("h2", { style: title }, heading),
-    E("p", { style: small }, 'This shows practice you have done in NeuralFusion. It is not an intelligence score and it is not an external accreditation.'),
-    stat('CFI baseline', c.cfi_completed ? 'Completed' : 'Not yet'),
-    stat('Thinking Challenges', c.challenges || 0),
-    stat('Decision Rooms', c.decisions || 0),
-    stat('Decision reviews', c.reviews || 0),
-    stat('Training', (lessonsDone || 0) + ' of ' + (lessonsTotal || 0) + ' lessons'),
-    stat('Latest retest', c.retest ? 'Completed' : 'Not yet'),
-    stat('Practice days', c.practice_days || 0),
-    nxt && E("div", { style: { marginTop: 18 } },
-      E("p", { style: { ...eyebrow, marginBottom: 6 } }, 'TO REACH LEVEL ' + nxt.level + ' \u2014 ' + nxt.name.toUpperCase()),
-      nxt.level > 1 && E("p", { style: small }, 'Includes everything in Level ' + (nxt.level - 1) + '.'),
-      E("ul", { style: { margin: 0, padding: 0 } }, nxt.requirements.map(r => E("li", { key: r.key, style: { listStyle: 'none', padding: '8px 0', borderTop: '1px solid ' + t.border, fontSize: 15, color: t.ink, display: 'flex', justifyContent: 'space-between', gap: 12 } },
-        E("span", null, (r.met ? '\u2713 ' : '\u25cb ') + r.label), E("span", { style: { color: t.muted, whiteSpace: 'nowrap' } }, E("span", { style: { position: 'absolute', left: -9999 } }, r.met ? 'Met. ' : 'Not met. '), fmt(r)))))),
-    cur && cur.verification_id && E(NFPassportShare, { key: cur.verification_id, cred: cur, t }),
-    pp.levels.filter(x => x.earned).length > 0 && E("p", { style: { ...small, marginTop: 16, marginBottom: 0 } }, pp.levels.filter(x => x.earned).map(x => 'Level ' + x.level + ' earned ' + new Date(x.issued_at).toLocaleDateString()).join(' \u00b7 ')));
-}
 
 // ── Public credential verification (Step 7). /verify/<id> is readable without signing in. The server returns only status,
 // level, issue date, verification ID and requirement names, nothing about the person (see migration_passport_verify.sql).
 // Deep links from the static commercial pages: /?view=cfi, /?view=teams, /?view=lessons, /?view=protocol.
 // Allowlisted so a crafted URL can never open an arbitrary or admin view.
-const nfDeepLinkView = () => { try { const v = new URLSearchParams(window.location.search).get('view'); return ['cfi', 'teams', 'lessons', 'protocol'].indexOf(v) !== -1 ? v : null; } catch (_) { return null; } };
+const nfDeepLinkView = () => { try { const v = new URLSearchParams(window.location.search).get('view'); return ['cfi', 'teams', 'lessons', 'protocol', 'practice'].indexOf(v) !== -1 ? v : null; } catch (_) { return null; } };
 const nfVerifyIdFromPath = () => { try { const m = window.location.pathname.match(/^\/verify\/(NF-[0-9A-Fa-f]{16})\/?$/); return m ? m[1].toUpperCase() : null; } catch (_) { return null; } };
-function NFPassportShare({ cred, t }) {
-  const E = React.createElement;
-  const [shared, setShared] = useState(!!cred.shared);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const url = window.location.origin + '/verify/' + cred.verification_id;
-  const toggle = async (on) => {
-    setBusy(true); setErr('');
-    try {
-      const { data, error } = await sb.rpc('passport_set_sharing', { p_level: cred.level, p_shared: on });
-      if (error || !data || !data.ok) throw error || new Error('not ok');
-      setShared(on); nfPassportInvalidate();
-    } catch (e) { setErr('Could not update sharing. Check your connection and try again.'); }
-    setBusy(false);
-  };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url); nfNotify('Link copied.'); nfEvent('passport_shared', { method: 'copy', level: cred.level }); }
-    catch (_) { setErr('Copying failed. Select the link and copy it.'); }
-  };
-  const share = async () => {
-    if (navigator.share) { try { await navigator.share({ title: 'Verify my NeuralFusion Thinking Passport', url }); nfEvent('passport_shared', { method: 'share', level: cred.level }); } catch (_) {} }
-    else copy();
-  };
-  const p = { fontSize: 14, lineHeight: 1.6, color: t.muted, margin: '0 0 12px' };
-  return E("div", { style: { marginTop: 18, paddingTop: 16, borderTop: '1px solid ' + t.border } },
-    E("p", { style: { fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: '0.14em', color: t.muted, margin: '0 0 8px' } }, 'SHARE LEVEL ' + cred.level + ' \u2014 ' + cred.name.toUpperCase()),
-    !shared
-      ? E("div", null,
-          E("p", { style: p }, 'Sharing is off. If you turn it on, anyone with the link can see your level, the date you earned it and the requirements met. Nothing else: no answers, decisions, test results or name.'),
-          E("button", { className: "btn-primary", disabled: busy, onClick: () => toggle(true), style: { minHeight: 48 } }, busy ? 'Working…' : 'Turn on sharing'))
-      : E("div", null,
-          E("p", { style: p }, 'Anyone with this link can verify your level. Turn sharing off any time and the link stops working.'),
-          E("input", { readOnly: true, value: url, 'aria-label': 'Verification link', onFocus: e => e.target.select(), style: { width: '100%', boxSizing: 'border-box', padding: '12px', fontSize: 16, background: 'transparent', color: t.ink, border: '1px solid ' + t.border, borderRadius: 4, marginBottom: 12 } }),
-          E("div", { style: { display: 'flex', flexWrap: 'wrap', gap: 10 } },
-            E("button", { className: "btn-primary", onClick: share, style: { minHeight: 48 } }, 'Share passport'),
-            E("button", { className: "btn-outline", onClick: copy, style: { minHeight: 48 } }, 'Copy link'),
-            E("a", { className: "btn-outline", href: '/verify/' + cred.verification_id, target: '_blank', rel: 'noopener noreferrer', style: { minHeight: 48, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' } }, 'Verify credential'),
-            E("button", { className: "btn-outline", disabled: busy, onClick: () => toggle(false), style: { minHeight: 48 } }, 'Stop sharing'))),
-    err && E("p", { role: 'alert', style: { fontSize: 14, color: '#E5484D', margin: '10px 0 0' } }, err));
-}
 function VerifyCredentialView() {
   const E = React.createElement;
   const id = nfVerifyIdFromPath();
@@ -1975,7 +1756,7 @@ const nfSaveReview = async (id, patch, legacy) => {
     let res = await run(Object.assign({}, patch, legacy));
     if (res.error && /23514|check constraint/i.test((res.error.code || '') + ' ' + (res.error.message || ''))) res = await run(patch);
     if (res.error) { console.error('[DECISION REVIEW]', res.error); return { row: null, needsMigration: /PGRST204|42703|column/i.test((res.error.code || '') + ' ' + (res.error.message || '')) }; }
-    nfjInvalidate('dec:'); nfPassportInvalidate(); return { row: res.data };
+    nfjInvalidate('dec:'); return { row: res.data };
   } catch (e) { console.error('[DECISION REVIEW]', e); return { row: null }; }
 };
 function nfReadDismissed(uid) { try { const v = JSON.parse(window.localStorage.getItem('nf_dismissed:' + uid) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
@@ -2073,7 +1854,7 @@ const nfSaveChallengeRow = async (uid, r) => {
     let res = await run(Object.assign({}, base, extra));
     // Columns missing (migration_challenge_attempts.sql not run yet): save the answer without timing rather than lose it.
     if (res.error && Object.keys(extra).length && /PGRST204|42703|column/i.test((res.error.code || '') + ' ' + (res.error.message || ''))) res = await run(base);
-    if (res.error) throw res.error; nfPassportInvalidate(); return res.data;
+    if (res.error) throw res.error; return res.data;
   } catch (e) { console.error('[CHALLENGE SAVE]', e); return null; }
 };
 const nfDeleteDecision = async (id) => {
@@ -2150,22 +1931,15 @@ function NFChallenge({ user, date, ch, why: whyPick, latestOpen, row, setView, o
 }
 
 // ── The Thinking Feed ───────────────────────────────────────────────
-function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mode, firstName }) {
+function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi }) {
   const E = React.createElement;
   const today = nfLocalDate();
   const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [q, setQ] = useState('');
-  const [hint, setHint] = useState(false);
-  const [rot, setRot] = useState(0);
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
   const [data, setData] = useState({ status: 'loading', decisions: [], rows: [], draft: null, errors: {} });
   const [dismissed, setDismissed] = useState(() => nfReadDismissed(user.id));
   const [busyId, setBusyId] = useState(null);
   const [lib, setLib] = useState(NF_CHALLENGES);
-  const taRef = useRef(null);
-  const isFeed = mode === 'feed';
-  const [ctxId, setCtxId] = useState('');
-  const [pp, setPp] = useState(null);
   const [openSignal, setOpenSignal] = useState(0); // bumped by the next-step button to open today's challenge
   useEffect(() => { let on = true; nfLoadLibrary().then(l => { if (on) setLib(l); }); return () => { on = false; }; }, []);
 
@@ -2184,23 +1958,7 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
     window.addEventListener('online', on); window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
-  useEffect(() => {
-    if (reduced || q) return undefined;
-    const t = setInterval(() => setRot(r => r + 1), 9000);
-    return () => clearInterval(t);
-  }, [reduced, q]);
 
-  const offset = reduced ? (nfDayNumber(today) % NF_EXAMPLES.length) : (rot + (nfDayNumber(today) % NF_EXAMPLES.length));
-  const ctxObj = NF_CONTEXTS.find(c => c.id === ctxId) || null;
-  const chips = ctxObj ? ctxObj.examples : [0, 1, 2].map(i => NF_EXAMPLES[(offset + i) % NF_EXAMPLES.length]);
-
-  const start = () => {
-    const t = q.trim().replace(/\s+/g, ' ');
-    if (t.length < 4) { setHint(true); if (taRef.current) taRef.current.focus(); return; }
-    nfEvent('primary_cta_clicked', { where: 'feed', context: ctxId || 'none' });
-    nfSetSeed({ problem: t.slice(0, 1500), source: 'feed', context: ctxId || '' });
-    setView('protocol');
-  };
   const dismiss = (key, kind) => {
     const next = dismissed.concat(key); setDismissed(next); nfWriteDismissed(user.id, next);
     nfEvent(kind || 'prompt_dismissed', {});
@@ -2217,20 +1975,15 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
     setBusyId(null);
     if (row) { nfEvent('follow_up_completed', { source: 'feed' }); load(); } else nfNotify("Couldn't update that right now. Please try again.", { type: 'error' });
   };
-  const resume = () => { nfEvent('saved_session_revisited', { kind: 'draft' }); nfSetSeed({ resume: true, source: 'resume' }); setView('protocol'); };
-  const discard = async () => { const ok = await nfClearDraft(user.id); if (ok) load(); else nfNotify("Couldn't remove that right now.", { type: 'error' }); };
 
   const ready = data.status === 'ready';
   const rowFor = (date) => data.rows.find(r => r.challenge_date === date) || null;
   const onChallengeSaved = (saved) => setData(prev => ({ ...prev, rows: [saved].concat(prev.rows.filter(r => r.challenge_date !== saved.challenge_date)) }));
   const followUps = ready ? nfFollowUps(data.decisions, today).filter(f => dismissed.indexOf(f.key) < 0) : [];
-  const mirror = ready ? nfMirrorObservations(data.decisions).filter(m => dismissed.indexOf(m.key) < 0) : [];
   const reviewed = data.decisions.filter(d => d.status === 'reviewed').length;
-  const hasProgress = data.decisions.length > 0 || data.rows.length > 0;
   const earlier = nfEarlierDates(today, 6);
   const pick = ready ? nfPickChallenge(today, lib, data.decisions, data.rows) : null;
   const stats = nfPracticeStats(data.decisions, data.rows, today);
-  useEffect(() => { if (data.status !== 'ready' || !isFeed) return undefined; let on = true; nfPassportSync(user.id).then(p => { if (on) setPp(p); }); return () => { on = false; }; }, [user.id, data.status, data.rows.length, data.decisions.length, stats.reviewed]);
   const reviewItem = followUps.find(f => f.kind !== 'stale') || null;
   const dueReview = reviewItem ? { d: reviewItem.d, key: reviewItem.key, text: 'You saved \u201c' + String(reviewItem.d.title || 'a decision').slice(0, 80) + '\u201d '
     + (() => { const n = reviewItem.d.created_at ? nfDaysBetween(nfLocalDate(new Date(reviewItem.d.created_at)), today) : 0; return n < 1 ? 'today' : n + (n === 1 ? ' day ago' : ' days ago'); })() + '. What happened?' } : null;
@@ -2243,9 +1996,8 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
     if (next.key === 'review' && dueReview) nfSetReviewFocus(dueReview.d.id);
     if (next.go) { setView(next.go); return; }
     if (next.act === 'challenge') { setOpenSignal(n => n + 1); goTo(document.getElementById('nf-today-challenge')); return; }
-    if (next.act === 'decision') { if (isFeed) { setView('home'); return; } goTo(document.getElementById('nf-ask')); if (taRef.current) taRef.current.focus({ preventScroll: true }); }
+    if (next.act === 'decision') { setView('protocol'); return; }
   };
-  const stageLabel = data.draft ? 'Stage ' + (Math.min(Math.max(Number(data.draft.step_index) || 0, 0), 3) + 1) + ' of 4' : '';
 
   const css = `
     .nf-feed-eyebrow { font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.14em; color:${H.faint}; margin:0 0 14px; }
@@ -2285,7 +2037,7 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
   return E("div", null, E("style", null, css),
     !online && E("div", { role: 'status', className: "nf-feed-note", style: { marginBottom: 16 } }, 'You are offline. You can start thinking now, but saving needs a connection.'),
     // Your next step: ONE recommendation (Thinking Feed page)
-    isFeed && E("div", { className: "nf-feed-card" },
+    E("div", { className: "nf-feed-card" },
       E("p", { className: "nf-feed-eyebrow" }, 'TODAY \u00b7 YOUR NEXT STEP'),
       next ? E("div", null,
         E("h1", { style: { ...hDisplay, fontWeight: 600, fontSize: 'clamp(24px,5.5vw,34px)', lineHeight: 1.2, color: H.ink, margin: '0 0 10px' } }, next.title),
@@ -2297,7 +2049,7 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
       : E("p", { className: "nf-feed-body", role: 'status' }, 'Loading your next step...')),
 
     // Today's challenge
-    isFeed && E("div", { id: 'nf-today-challenge', className: "nf-feed-sec", style: { marginTop: 24 } },
+    E("div", { id: 'nf-today-challenge', className: "nf-feed-sec", style: { marginTop: 24 } },
       E("p", { className: "nf-feed-eyebrow" }, "TODAY'S THINKING CHALLENGE"),
       ready && pick && pick.ch ? E(NFChallenge, { key: today + (rowFor(today) ? ':done' : ':open') + pick.ch.id, user, date: today, ch: pick.ch, why: pick.why, latestOpen: data.decisions.find(d => d.status === 'open') || null, row: rowFor(today), setView, onSaved: onChallengeSaved, openSignal }) : E("p", { className: "nf-feed-note" }, 'Loading today\'s challenge...'),
       data.errors.rows && E("p", { className: "nf-feed-note" }, "Your saved challenge answers couldn't be loaded right now. You can still read today's challenge."),
@@ -2310,17 +2062,8 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
             E("div", { style: { padding: '8px 0 16px' } }, E(NFChallenge, { user, date: d, ch: c, row: r, setView, onSaved: onChallengeSaved, defaultOpen: true })));
         }))),
 
-    // One decision to review
-    !isFeed && ready && dueReview && E("div", { className: "nf-feed-sec" },
-      E("p", { className: "nf-feed-eyebrow" }, 'ONE DECISION TO REVIEW'),
-      E("p", { className: "nf-feed-scenario", style: { marginBottom: 12 } }, dueReview.text),
-      E("div", { className: "nf-feed-row" },
-        E("button", { className: "nf-home-cta-primary", onClick: () => { nfEvent('decision_review_opened', { source: 'home' }); nfSetReviewFocus(dueReview.d.id); setView('decisions'); } }, 'Review today'),
-        E("button", { className: "nf-feed-link", disabled: busyId === dueReview.d.id, onClick: () => snooze(dueReview.d, 7) }, 'Ask me in a week'),
-        E("button", { className: "nf-feed-link", onClick: () => dismiss(dueReview.key, 'followup_dismissed') }, 'Dismiss'))),
-
     // Your current practice (real counts only)
-    isFeed && ready && E("div", { className: "nf-feed-sec" },
+    ready && E("div", { className: "nf-feed-sec" },
       E("p", { className: "nf-feed-eyebrow" }, 'YOUR CURRENT PRACTICE'),
       E("div", { className: "nf-feed-stats" },
         E("div", { className: "nf-feed-stat" }, E("b", null, stats.total), E("span", null, stats.total === 1 ? 'day practiced' : 'days practiced')),
@@ -2329,69 +2072,7 @@ function ThinkingFeed({ user, setView, cfiHistory, completedLessons, hasCfi, mod
       E("p", { className: "nf-feed-note" }, stats.week + (stats.week === 1 ? ' day' : ' days') + ' this week \u00b7 ' + stats.saved + (stats.saved === 1 ? ' decision saved' : ' decisions saved') + (data.rows.length >= 90 || data.decisions.length >= 100 ? ' \u00b7 counts cover your most recent records' : '')),
       data.decisions.length > 0 && E("button", { className: "nf-feed-link", onClick: () => setView('decisions') }, 'Open my decisions')),
 
-    // Your Thinking Record / Passport (server-computed; hidden until the migration is applied)
-    isFeed && ready && pp && E("div", { className: "nf-feed-sec" }, E(NFPassportPanel, { pp, mode: 'compact', setView, t: { ink: H.ink, muted: H.muted, border: H.border, accent: H.goldDeep, bg: C.surface } })),
-    isFeed && ready && !pp && E("div", { className: "nf-feed-sec" }, E("button", { className: "nf-feed-link", onClick: () => { nfEvent('thinking_record_opened', { source: 'home' }); setView('record'); } }, 'View my Thinking Record')),
 
-    !isFeed && E("div", { id: 'nf-ask', className: "nf-feed-sec", style: { borderTop: 'none', marginTop: 0, paddingTop: 0 } },
-    E("p", { className: "nf-feed-eyebrow" }, firstName ? 'Hello, ' + firstName : 'Hello'),
-    E("h1", { style: { ...hDisplay, fontWeight: 600, fontSize: 'clamp(26px,5.5vw,36px)', lineHeight: 1.2, color: H.ink, margin: '0 0 10px' } }, "What are you working through today?"),
-    E("p", { className: "nf-feed-body", style: { marginBottom: 18 } }, "Bring a decision, challenge or problem. Work through it using four different thinking perspectives."),
-    E("div", { role: 'group', 'aria-label': 'Type of problem', style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
-      NF_CONTEXTS.map(c => E("button", { key: c.id, type: 'button', 'aria-pressed': ctxId === c.id, className: "nf-feed-chip", style: ctxId === c.id ? { borderColor: H.gold, color: H.ink, boxShadow: `0 0 0 1px ${H.gold}` } : null, onClick: () => setCtxId(ctxId === c.id ? '' : c.id) }, c.label))),
-    E("label", { htmlFor: 'nf-feed-q', style: { position: 'absolute', left: -9999 } }, 'What are you trying to figure out?'),
-    E("textarea", { id: 'nf-feed-q', ref: taRef, className: "nf-feed-ta", rows: 3, maxLength: 1500, value: q, onChange: e => { setQ(e.target.value); if (hint) setHint(false); }, placeholder: 'What are you trying to figure out?' }),
-    hint && E("div", { role: 'alert', className: "nf-feed-err" }, 'Write a few words about what you are working through, then start.'),
-    E("div", { style: { margin: '14px 0 0' } }, E("button", { className: "nf-home-cta-primary", onClick: start }, 'Start a thinking session')),
-    E("div", { style: { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16, alignItems: 'flex-start' } },
-      chips.map(c => E("button", { key: c, className: "nf-feed-chip", onClick: () => { setQ(c); if (taRef.current) taRef.current.focus(); } }, c)))),
-
-    // Continue a saved, unfinished session
-    !isFeed && ready && data.draft && E("div", { className: "nf-feed-sec" },
-      E("p", { className: "nf-feed-eyebrow" }, 'CONTINUE YOUR LAST THINKING SESSION'),
-      E("p", { className: "nf-feed-scenario", style: { marginBottom: 6 } }, String(data.draft.problem || 'Untitled question').slice(0, 160)),
-      E("p", { className: "nf-feed-note" }, stageLabel, ' \u00b7 not saved to My decisions yet'),
-      E("div", { className: "nf-feed-row" },
-        E("button", { className: "nf-home-cta-primary", onClick: resume }, 'Continue'),
-        E("button", { className: "nf-feed-link", onClick: discard }, 'Discard this draft'))),
-
-    // Return-to-context prompts
-    !isFeed && followUps.filter(f => !dueReview || f.key !== dueReview.key).length > 0 && E("div", { className: "nf-feed-sec" },
-      E("p", { className: "nf-feed-eyebrow" }, 'PICK UP WHERE YOU LEFT OFF'),
-      followUps.filter(f => !dueReview || f.key !== dueReview.key).map(f => { const d = f.d; const title = d.title || 'a decision'; const busy = busyId === d.id;
-        return E("div", { key: f.key, style: { marginBottom: 22 } },
-          E("p", { className: "nf-feed-scenario", style: { marginBottom: 12 } },
-            f.kind === 'action' ? 'You planned this next action for "' + title + '": ' + d.next_action + '. Have you had a chance to take it?'
-            : f.kind === 'review' ? 'The review date for "' + title + '" has arrived. Do you want to record what happened?'
-            : 'You saved "' + title + '" a while ago. Is it still relevant?'),
-          E("div", { className: "nf-feed-row" },
-            f.kind === 'action' && E("button", { className: "nf-home-cta-primary", disabled: busy, onClick: () => markDone(d) }, 'I did it'),
-            f.kind !== 'stale' && E("button", { className: f.kind === 'action' ? "nf-home-cta-outline" : "nf-home-cta-primary", onClick: () => { nfEvent('saved_session_revisited', { kind: 'followup' }); setView('decisions'); } }, 'Record what happened'),
-            f.kind === 'stale' && E("button", { className: "nf-home-cta-outline", disabled: busy, onClick: () => snooze(d, 14) }, 'Still relevant'),
-            f.kind !== 'stale' && E("button", { className: "nf-feed-link", disabled: busy, onClick: () => snooze(d, 7) }, 'Ask me in a week'),
-            E("button", { className: "nf-feed-link", onClick: () => dismiss(f.key, 'followup_dismissed') }, 'Dismiss')));
-      })),
-
-    // Where to go next (Home only): plain links, no extra cards
-    !isFeed && E("div", { className: "nf-feed-sec" },
-      E("p", { className: "nf-feed-eyebrow" }, 'ALSO TODAY'),
-      E("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 } },
-        !hasCfi && E("button", { className: "nf-feed-link", onClick: () => setView('cfi') }, 'Take the CFI to see your thinking profile'),
-        E("button", { className: "nf-feed-link", onClick: () => setView('feed') }, "Today's thinking challenge"),
-        E("button", { className: "nf-feed-link", onClick: () => setView('lessons') }, 'Thinking development'),
-        ready && data.decisions.length > 0 && E("button", { className: "nf-feed-link", onClick: () => setView('decisions') }, 'My decisions'))),
-
-    // Thinking Mirror
-    isFeed && ready && (mirror.length > 0 || (data.decisions.length < 2 && !data.errors.decisions)) && E("div", { className: "nf-feed-sec" },
-      E("p", { className: "nf-feed-eyebrow" }, 'THE THINKING MIRROR'),
-      mirror.length === 0
-        ? E("p", { className: "nf-feed-body" }, 'Save a couple of thinking sessions and the Mirror can point out patterns in your own work. It has nothing to show yet.')
-        : mirror.map(m => E("div", { key: m.key, style: { marginBottom: 20 } },
-            E("p", { className: "nf-feed-scenario", style: { marginBottom: 6 } }, m.text),
-            E("p", { className: "nf-feed-note" }, 'An observation from ', m.basis, ' of your own records. It is a question, not a conclusion about you.'),
-            E("div", { className: "nf-feed-row" },
-              E("button", { className: "nf-feed-link", onClick: () => dismiss(m.key, 'mirror_corrected') }, 'Not quite right'),
-              E("button", { className: "nf-feed-link", onClick: () => dismiss(m.key, 'mirror_dismissed') }, 'Dismiss'))))),
     ready && data.errors.decisions && E("p", { className: "nf-feed-note", style: { marginTop: 24 } }, "Your saved decisions couldn't be loaded right now. ", E("button", { className: "nf-feed-link", onClick: load }, 'Try again'))
   );
 }
@@ -2880,6 +2561,80 @@ function NFOnboarding({ user, setView, hasCfi }) {
           : E('button', { type: 'button', className: 'nfo-btn pri', onClick: () => setStep(s => s + 1) }, 'Next'))));
 }
 
+// ── Signed-in Home: welcome, training progress, continue learning, one recommended next step ──
+function HomeDashboard({ user, setView, cfiResult, cfiHistory, lessonProgress, firstName }) {
+  const E = React.createElement;
+  const lab = useLabStats(sb, user);
+  const ls = lab.summary;
+  const hasCfi = !!cfiResult || ((cfiHistory || []).length > 0);
+  const completed = countCompletedLessons(lessonProgress);
+  const inProgress = LESSONS.find(l => { const pr = lessonProgress[l.id] || 0; return pr > 0 && pr < 100; });
+  const allDone = completed === LESSONS.length;
+  const rec = getAcademyRecommendation(cfiResult, lessonProgress);
+  const lesson = inProgress || rec.lesson;
+  const returning = hasCfi || completed > 0 || !!inProgress || (ls && ls.uniq > 0);
+  const mins = Math.ceil(CFI_ITEMS.length * 12 / 60);
+  const weak = ls && ls.enough ? ls.dims.filter(d => d.avg < 1.5)[0] : null;
+  let next = null;
+  if (!hasCfi) next = { title: 'Take the CFI', text: 'Find out how you use the four ways of thinking. It takes about ' + mins + ' minutes.', cta: 'Take the CFI', go: 'cfi' };
+  else if (lab.loading) next = null;
+  else if (lab.failed || !ls || ls.uniq < 3) next = { title: 'Practise your thinking', text: ls && ls.uniq > 0 ? 'You have completed ' + ls.uniq + ' of ' + ls.total + ' exercises. A few more will show where to focus.' : 'Short exercises where you do the thinking first, then get feedback on how you reasoned.', cta: ls && ls.uniq > 0 ? 'Continue practising' : 'Start practising', go: 'practice' };
+  else if (weak) next = { title: 'Strengthen ' + weak.label.toLowerCase(), text: weak.hint, cta: 'Continue practising', go: 'practice' };
+  else next = { title: 'Today\u2019s thinking challenge', text: 'One short scenario to keep your thinking sharp.', cta: 'Try today\u2019s challenge', go: 'feed' };
+
+  const card = { background: C.surface, border: '1px solid ' + H.border, borderRadius: 14, padding: '22px 20px', marginBottom: 16 };
+  const eyebrow = { fontFamily: "'Space Mono', monospace", fontSize: 12, letterSpacing: 1.5, color: H.goldDeep, textTransform: 'uppercase', margin: '0 0 10px' };
+  const row = (label, value) => E('div', { key: label, style: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderTop: '1px solid ' + H.border, fontSize: 15 } },
+    E('span', { style: { color: H.ink } }, label), E('span', { style: { color: H.muted, textAlign: 'right' } }, value));
+  const [pending, setPending] = useState({ draft: null, due: 0 });
+  useEffect(() => {
+    let on = true;
+    Promise.all([nfLoadDraft(user.id).catch(() => null), listDecisionSessions(user.id).catch(() => [])]).then(([draft, rows]) => {
+      if (!on) return;
+      setPending({ draft: draft || null, due: (rows || []).filter(d => d.status === 'open' && d.review_date && new Date(d.review_date) <= new Date()).length });
+    });
+    return () => { on = false; };
+  }, [user.id]);
+  const labText = lab.failed ? 'Unavailable right now' : lab.loading ? 'Loading\u2026' : (ls ? ls.uniq : 0) + ' of ' + (ls ? ls.total : '') + ' completed';
+
+  return E('div', null,
+    E('h1', { style: { ...hDisplay, fontWeight: 600, fontSize: 'clamp(28px,6vw,38px)', lineHeight: 1.15, color: H.ink, margin: '0 0 10px' } }, returning ? (firstName ? 'Good to see you, ' + firstName + '.' : 'Good to see you.') : (firstName ? 'Welcome, ' + firstName + '.' : 'Welcome to NeuralFusion.')),
+    E('p', { style: { ...hBody, fontSize: 17, lineHeight: 1.6, color: H.muted, margin: '0 0 24px' } }, hasCfi ? 'Here is where you are and what to do next.' : 'Start by finding out how you think.'),
+
+    E('section', { style: card, 'aria-label': 'Your training' },
+      E('div', { style: eyebrow }, 'Your training'),
+      E('div', { role: 'img', 'aria-label': 'Lessons: ' + completed + ' of ' + LESSONS.length + ' completed', style: { display: 'flex', gap: 6, margin: '4px 0 12px' } },
+        LESSONS.map(l => { const pr = lessonProgress[l.id] || 0; const done = pr === 100, part = pr > 0 && pr < 100;
+          return E('div', { key: l.id, style: { flex: 1 } },
+            E('div', { style: { height: 6, borderRadius: 3, background: done ? H.goldDeep : part ? H.gold : H.border, opacity: part ? 0.6 : 1 } }),
+            E('div', { style: { fontSize: 12, color: done ? H.ink : H.faint, marginTop: 4 } }, l.id)); })),
+      row('Lessons', completed + ' of ' + LESSONS.length + ' completed'),
+      row('Practice exercises', labText),
+      E('div', { style: { marginTop: 16 } },
+        E('div', { style: { fontSize: 16, color: H.ink, fontWeight: 600 } }, allDone ? 'You have completed all ' + LESSONS.length + ' lessons.' : 'Lesson ' + lesson.id + ': ' + lesson.title),
+        E('button', { type: 'button', className: 'nf-home-cta-primary', onClick: () => setView('lessons'), style: { marginTop: 12, width: '100%' } },
+          allDone ? 'Review your lessons' : inProgress ? 'Continue Lesson ' + lesson.id : 'Start Lesson ' + lesson.id))),
+
+    (pending.draft || pending.due > 0) && E('section', { style: card, 'aria-label': 'Waiting for you' },
+      E('div', { style: eyebrow }, 'Waiting for you'),
+      pending.draft && E('div', { key: 'd', style: { marginBottom: pending.due > 0 ? 14 : 0 } },
+        E('p', { style: { ...hBody, fontSize: 15, lineHeight: 1.6, color: H.muted, margin: '0 0 10px' } }, 'You have an unfinished thinking session: ' + String(pending.draft.problem || 'Untitled question').slice(0, 120)),
+        E('button', { type: 'button', className: 'nf-home-cta-outline', style: { width: '100%' }, onClick: () => { nfEvent('saved_session_revisited', { kind: 'draft' }); nfSetSeed({ resume: true, source: 'resume' }); setView('protocol'); } }, 'Continue session')),
+      pending.due > 0 && E('div', { key: 'r' },
+        E('p', { style: { ...hBody, fontSize: 15, lineHeight: 1.6, color: H.muted, margin: '0 0 10px' } }, pending.due === 1 ? 'One decision is due for review.' : pending.due + ' decisions are due for review.'),
+        E('button', { type: 'button', className: 'nf-home-cta-outline', style: { width: '100%' }, onClick: () => setView('decisions') }, 'Open my decisions'))),
+
+    next && E('section', { style: card, 'aria-label': 'Recommended next' },
+      E('div', { style: eyebrow }, 'Recommended next'),
+      E('div', { style: { fontSize: 18, color: H.ink, fontWeight: 600, marginBottom: 6 } }, next.title),
+      E('p', { style: { ...hBody, fontSize: 15, lineHeight: 1.6, color: H.muted, margin: '0 0 14px' } }, next.text),
+      E('button', { type: 'button', className: 'nf-home-cta-outline', onClick: () => setView(next.go), style: { width: '100%' } }, next.cta)),
+
+    E('div', { style: { margin: '8px 0 0' } },
+      E('p', { style: { ...hBody, fontSize: 15, color: H.muted, margin: 0 } }, 'Have a real decision to make?'),
+      E('button', { type: 'button', onClick: () => setView('protocol'), style: { display: 'block', background: 'none', border: 'none', padding: 0, font: 'inherit', fontSize: 15, color: H.goldDeep, textDecoration: 'underline', cursor: 'pointer', minHeight: 44, textAlign: 'left' } }, 'Open the Decision Room')));
+}
+
 function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonProgress, authLoading, mode }) {
   const E = React.createElement;
   useEffect(() => { if (authLoading) return; nfEvent(user ? (mode === 'feed' ? 'thinking_feed_opened' : 'feed_viewed') : 'homepage_viewed', {}); }, [!!user, !!authLoading, mode]);
@@ -2887,8 +2642,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
   const wrap = { maxWidth: 760, margin: '0 auto', padding: '0 24px' };
   const h2 = { ...hDisplay, fontWeight: 600, fontSize: 'clamp(24px,3vw,32px)', lineHeight: 1.25, color: H.ink, margin: '0 0 12px' };
   const para = { ...hBody, fontSize: 16, lineHeight: 1.7, color: H.muted, margin: 0 };
-  const tile = { background: C.surface, border: `1px solid ${H.border}`, borderRadius: 8, padding: '24px 22px', textAlign: 'left' };
-  const tileTitle = { ...hDisplay, fontWeight: 600, fontSize: 17, color: H.ink, marginBottom: 6 };
   const section = (children, alt) => E("section", { style: { background: alt ? H.bgAlt : 'transparent', borderTop: `1px solid ${H.border}`, padding: '64px 0' } }, E("div", { style: wrap }, children));
   const styles = E("style", null, `
     .nf-home *, .nf-home *::before, .nf-home *::after { box-sizing:border-box; }
@@ -2913,17 +2666,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     .nf-home .nf-home-quote { border-left:2px solid ${H.goldLine}; padding:4px 0 4px 20px; }
     .nf-home a.nf-home-link { color:${H.goldDeep}; text-decoration:underline; }
   `);
-  const steps = [
-    ['01', 'Take the CFI', '40 questions about how you work through problems and decisions.'],
-    ['02', 'See your result', 'See how often you use each of your four ways of thinking, and how well you switch between them.'],
-    ['03', 'Learn and practise', 'Use short lessons and exercises to build stronger thinking habits.'],
-  ];
-  const ways = [
-    ['Logic & facts', 'Analytical'],
-    ['Gut feeling', 'Intuitive'],
-    ['Connecting ideas', 'Associative'],
-    ['Stepping back', 'Reflective'],
-  ];
   const faq = [
     ['Is this a medical test or a personality test?', 'No. It is not a diagnosis, a personality label or an intelligence test. It shows your thinking habits today, so you can improve them.'],
     ['Is it free?', 'Yes. The test and the first lesson are free. Lessons 2 to 5 and the Supplementary Learning Resources are a one-time payment. Teams can create a team, share one link, and take the CFI and lessons together.'],
@@ -2937,12 +2679,9 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     return E("div", { className: "nf-home", style: { background: H.bg, color: H.text, paddingTop: 60, minHeight: '100vh' } }, styles,
       E("div", { style: { ...wrap, padding: '32px 24px 80px' } },
         E(NFOnboarding, { user, setView, hasCfi: hasResult || ((cfiHistory || []).length > 0) }),
-        E(ThinkingFeed, { user, setView, cfiHistory, completedLessons, hasCfi: hasResult, mode: mode === 'feed' ? 'feed' : 'home', firstName }),
-        mode === 'feed' ? null : E("div", { className: "nf-feed-sec", style: { marginTop: 36 } },
-          hasResult ? E("p", { style: { ...para, marginBottom: 0 } }, cfiResult.created_at ? 'Your last CFI was on ' + new Date(cfiResult.created_at).toLocaleDateString() + '. ' : 'Your result is saved. ',
-            E("button", { onClick: () => setView('analytics'), style: { background: 'none', border: 'none', padding: 0, font: 'inherit', color: H.goldDeep, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 } }, 'See my progress'),
-            ' \u00b7 ',
-            E("button", { onClick: () => setView('lessons'), style: { background: 'none', border: 'none', padding: 0, font: 'inherit', color: H.goldDeep, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 } }, 'Lessons')) : null)));
+        mode === 'feed'
+          ? E(ThinkingFeed, { user, setView, cfiHistory, completedLessons, hasCfi: hasResult })
+          : E(HomeDashboard, { user, setView, cfiResult, cfiHistory, lessonProgress, firstName })));
   }
 
   // ---------- Signed out: the public landing page ----------
@@ -3531,69 +3270,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     //  the same Decompose/Sense/Expand/Reflect logic, for when there isn't
     //  time for the full Decision Room. Saves into the same My decisions.
     // ═══════════════════════════════════════════════════════════════════
-    function PressureModeView({ user, setShowAuth, setView }) {
-      const STEPS = [
-        { key: 'facts', q: 'What are the facts?' },
-        { key: 'sense', q: 'What are you sensing?' },
-        { key: 'possibility', q: 'What else could be true?' },
-        { key: 'matters', q: 'What matters most?' },
-        { key: 'next', q: 'What needs to happen next?' },
-      ];
-      const [i, setI] = useState(0);
-      const [answers, setAnswers] = useState({});
-      const [saving, setSaving] = useState(false);
-      const [saved, setSaved] = useState(null);
-      const step = STEPS[i];
-      const val = answers[step.key] || '';
-
-      const finish = async () => {
-        if (!user) { setShowAuth(true); return; }
-        setSaving(true);
-        const row = await saveDecisionSession(user.id, {
-          title: (answers.matters || 'Under Pressure').slice(0, 120),
-          problem: answers.matters || null,
-          decompose_response: answers.facts || null,
-          sense_response: answers.sense || null,
-          expand_response: answers.possibility || null,
-          reflect_response: answers.matters || null,
-          decision: answers.matters || null,
-          next_action: answers.next || null,
-          status: 'open',
-        });
-        setSaving(false);
-        if (row) setSaved(row);
-      };
-      const goNext = () => { if (i < STEPS.length - 1) setI(i + 1); else finish(); };
-
-      if (saved) {
-        return (
-          React.createElement("div", { style: { maxWidth: 480, margin: '0 auto', padding: '120px 24px 60px', textAlign: 'center' } },
-            React.createElement("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: C.cyan, marginBottom: 16 } }, 'Your next step'),
-            React.createElement("div", { style: { ...syne, fontSize: 20, fontWeight: 800, color: C.text, lineHeight: 1.5, marginBottom: 32 } }, saved.next_action || 'Take the next small, concrete action.'),
-            React.createElement("div", { style: { display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' } },
-              React.createElement("button", { className: "btn-primary", onClick: () => setView('decisions') }, 'Open My decisions →'),
-              React.createElement("button", { onClick: () => { setSaved(null); setAnswers({}); setI(0); }, style: { padding: '12px 20px', fontSize: 13, background: 'transparent', border: `1px solid ${C.border}`, borderRadius: 4, color: C.muted, cursor: 'pointer' } }, 'Run it again')
-            )
-          )
-        );
-      }
-
-      return (
-        React.createElement("div", { style: { maxWidth: 520, margin: '0 auto', padding: '100px 24px 60px' } },
-          React.createElement("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: C.cyan, marginBottom: 8 } }, `UNDER PRESSURE · ${i + 1}/${STEPS.length}`),
-          React.createElement("div", { style: { height: 3, background: C.panel, borderRadius: 2, marginBottom: 32, overflow: 'hidden' } },
-            React.createElement("div", { style: { width: `${((i + 1) / STEPS.length) * 100}%`, height: '100%', background: C.cyan, transition: 'width 0.3s ease' } })
-          ),
-          React.createElement("h1", { style: { ...syne, fontSize: 22, fontWeight: 800, color: C.text, marginBottom: 20, overflowWrap: 'break-word' } }, step.q),
-          React.createElement("textarea", {
-            autoFocus: true, value: val, rows: 4, placeholder: 'A few words is enough.',
-            onChange: e => setAnswers({ ...answers, [step.key]: e.target.value }),
-            style: { width: '100%', boxSizing: 'border-box', padding: '14px', fontSize: 16, background: C.panel, border: `1px solid ${C.border}`, borderRadius: 2, color: C.text, marginBottom: 24, fontFamily: 'inherit' }
-          }),
-          React.createElement("button", { className: "btn-primary", onClick: goNext, disabled: saving }, saving ? 'Saving…' : (i < STEPS.length - 1 ? 'Next →' : 'Get My Next Step →'))
-        )
-      );
-    }
 
     // ═══════════════════════════════════════════════════════════════════
     //  DECISION VAULT
@@ -3718,97 +3394,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       );
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    //  MY THINKING RECORD (Step 5). A plain, chronological record of what the person has actually done.
-    //  Built only from data that already exists: cfi2_results (CFI-2.0), thinking_challenge_responses,
-    //  decision_sessions, lesson_progress. No new table, no new score, nothing inferred.
-    // ═══════════════════════════════════════════════════════════════════
-    function NFRecordSection({ title, count, entries, empty, actionLabel, onAction, note }) {
-      const E = React.createElement;
-      const head = entries.slice(0, 5), more = entries.slice(5);
-      const row = (e) => E("li", { key: e.key, style: { padding: '12px 0', borderTop: `1px solid ${C.border}`, listStyle: 'none' } },
-        E("div", { style: { fontSize: 16, color: C.text, lineHeight: 1.5, overflowWrap: 'break-word' } }, e.text),
-        (e.sub || e.when) && E("div", { style: { fontSize: 14, color: C.muted, lineHeight: 1.5, marginTop: 2 } }, [e.when, e.sub].filter(Boolean).join(' \u00b7 ')));
-      return E("section", { style: { marginBottom: 32 }, 'aria-label': title },
-        E("div", { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 6 } },
-          E("h2", { style: { ...syne, fontSize: 17, fontWeight: 700, color: C.text, margin: 0 } }, title),
-          count != null && E("span", { style: { ...mono, fontSize: 13, color: C.cyan } }, count)),
-        note && E("p", { style: { fontSize: 14, color: C.muted, lineHeight: 1.6, margin: '0 0 6px' } }, note),
-        entries.length === 0
-          ? E("div", { style: { padding: '12px 0', borderTop: `1px solid ${C.border}` } },
-              E("p", { style: { fontSize: 15, color: C.muted, lineHeight: 1.6, margin: '0 0 12px' } }, empty),
-              actionLabel && E("button", { className: "btn-outline", onClick: onAction, style: { minHeight: 48 } }, actionLabel))
-          : E("ul", { style: { margin: 0, padding: 0 } }, head.map(row),
-              more.length > 0 && E("li", { style: { listStyle: 'none', borderTop: `1px solid ${C.border}` } },
-                E("details", null,
-                  E("summary", { style: { cursor: 'pointer', minHeight: 48, display: 'flex', alignItems: 'center', fontSize: 15, color: C.cyan } }, 'Show ' + more.length + ' more'),
-                  E("ul", { style: { margin: 0, padding: 0 } }, more.map(row))))));
-    }
 
-    function ThinkingRecordView({ user, setShowAuth, setView, cfiHistory, lessonProgress }) {
-      const E = React.createElement;
-      const [data, setData] = useState({ status: 'loading' });
-      useEffect(() => {
-        if (!user) return undefined;
-        let on = true;
-        (async () => {
-          const [lib, rows, decs, pp] = await Promise.all([
-            nfLoadLibrary().catch(() => NF_CHALLENGES),
-            nfLoadChallengeRows(user.id).catch(() => null),
-            listDecisionSessions(user.id),
-            nfPassportSync(user.id),
-          ]);
-          if (on) { setData({ status: 'ready', lib, rows, decs, pp }); nfEvent('thinking_record_viewed', {}); }
-        })();
-        return () => { on = false; };
-      }, [user && user.id]);
-
-      if (!user) {
-        return E("div", { style: { paddingTop: 100, paddingBottom: 100, textAlign: 'center' } },
-          E("div", { className: "card", style: { maxWidth: 440, margin: '0 auto', padding: '48px 32px' } },
-            E("div", { style: { ...syne, fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 } }, 'My Thinking Record'),
-            E("div", { style: { fontSize: 15, color: C.muted, marginBottom: 28, lineHeight: 1.7 } }, 'Sign in to see a record of what you have practised.'),
-            E("button", { className: "btn-primary", onClick: () => setShowAuth(true) }, 'Sign in \u2192')));
-      }
-
-      const date = (v) => { if (!v) return ''; const d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00') : new Date(v); return isNaN(d) ? '' : d.toLocaleDateString(); };
-      const ready = data.status === 'ready';
-      const lib = (ready && data.lib) || NF_CHALLENGES;
-      const challengeTitle = (id) => { const c = lib.find(x => x.id === id); return c ? c.title.charAt(0) + c.title.slice(1).toLowerCase() : 'Thinking challenge'; };
-      const rows = (ready && data.rows) || [];
-      const decs = (ready && data.decs) || [];
-
-      // CFI-2.0 only: every row in cfi2_results is the current instrument. Change is shown per scale against the baseline.
-      const hist2 = (cfiHistory || []).map(cfiResultFromRow).filter(r => r && r.created_at);
-      const base = hist2[0] || null;
-      const scoresLine = (r) => CFI_SCALE_ORDER.map(s => CFI_MODES[s].name + ' ' + r.scores[s]).concat('Fragmentation ' + r.fragmentation).join(' \u00b7 ');
-      const baseline = base ? [{ key: 'b' + base.id, text: 'Cognitive Fragmentation Index (' + CFI_VERSION + ')', sub: scoresLine(base), when: date(base.created_at) }] : [];
-      const change = hist2.slice(1).map((r, i) => ({ key: 'c' + r.id, text: 'Retest ' + (i + 1) + ': Coordination ' + cfiPointsText(r.scores.C - base.scores.C) + ' and Fragmentation ' + cfiPointsText(r.fragmentation - base.fragmentation) + ' from your baseline', sub: scoresLine(r), when: date(r.created_at) })).reverse();
-
-      const practice = rows.map(r => ({ key: 'p' + r.challenge_date, text: challengeTitle(r.challenge_id), sub: r.choice_key === 'written' ? 'Written answer' : (r.reasoning ? 'Choice and reasoning' : 'Choice'), when: date(r.challenge_date) }));
-      const made = decs.map(d => ({ key: 'd' + d.id, text: d.title || d.decision || 'Untitled decision', sub: d.status === 'reviewed' ? 'Reviewed' : 'Open', when: date(d.created_at) }));
-      const reviewed = decs.filter(d => d.reviewed_at).sort((a, b) => new Date(b.reviewed_at) - new Date(a.reviewed_at))
-        .map(d => ({ key: 'r' + d.id, text: d.title || d.decision || 'Untitled decision', sub: nfReviewLabel(d), when: date(d.reviewed_at) }));
-      const doneLessons = LESSONS.filter(l => (lessonProgress || {})[l.id] === 100).map(l => ({ key: 'l' + l.id, text: l.title, sub: l.level }));
-      const fullyReviewed = decs.filter(d => d.status === 'reviewed').length;
-
-      return E("div", { style: { paddingTop: 80, paddingBottom: 100 } },
-        E("div", { style: { maxWidth: 820, margin: '0 auto', padding: '40px 24px' } },
-          E("div", { style: { ...mono, fontSize: 12, letterSpacing: 1.5, color: C.cyan, marginBottom: 16 } }, 'MY THINKING RECORD'),
-          E("h1", { style: { ...syne, fontSize: 22, fontWeight: 800, color: C.text, margin: '0 0 8px', overflowWrap: 'break-word' } }, 'What you have actually practised.'),
-          E("p", { style: { fontSize: 15, color: C.muted, lineHeight: 1.7, margin: '0 0 28px' } }, 'A plain record of your CFI, challenges, decisions, reviews and lessons. It is not a score of intelligence or ability.'),
-          !ready ? E("p", { role: 'status', style: { fontSize: 15, color: C.muted } }, 'Loading your record...') : E("div", null,
-            data.pp && E("div", { style: { marginBottom: 32 } }, E(NFPassportPanel, { pp: data.pp, mode: 'full', setView, lessonsDone: doneLessons.length, lessonsTotal: LESSONS.length, t: { ink: C.text, muted: C.muted, border: C.border, accent: C.cyan, bg: C.deep } })),
-            E(NFRecordSection, { title: 'Baseline', entries: baseline, empty: 'Your first CFI is your starting point. It takes about ' + Math.ceil(CFI_ITEMS.length * 12 / 60) + ' minutes.', actionLabel: 'Take the CFI', onAction: () => setView('cfi') }),
-            E(NFRecordSection, { title: 'Practice', count: data.rows ? rows.length : null, entries: practice, empty: data.rows ? 'No Thinking Challenges completed yet. Today\u2019s takes about 3 minutes.' : 'Your challenges couldn\u2019t be loaded right now.', actionLabel: data.rows ? 'Open today\u2019s challenge' : null, onAction: () => setView('home'),
-              note: rows.length >= 90 ? 'Showing your most recent 90.' : null }),
-            E(NFRecordSection, { title: 'Decisions', count: decs.length, entries: made, empty: 'No decisions worked through yet. Bring a real one.', actionLabel: 'Work through a decision', onAction: () => setView('protocol') }),
-            E(NFRecordSection, { title: 'Reviews', count: fullyReviewed, entries: reviewed, empty: 'No decisions reviewed yet. A review records what happened and what you learned.', actionLabel: decs.length ? 'Open my decisions' : null, onAction: () => setView('decisions') }),
-            E(NFRecordSection, { title: 'Training', count: doneLessons.length + ' of ' + LESSONS.length, entries: doneLessons, empty: 'No lessons completed yet. The first one is free.', actionLabel: 'Open lessons', onAction: () => setView('lessons'),
-              note: doneLessons.length ? 'Lessons are not dated in your record.' : null }),
-            E(NFRecordSection, { title: 'Change', count: change.length ? change.length + (change.length === 1 ? ' retest' : ' retests') : null, entries: change, empty: base ? 'Retake the CFI to see what changed.' : 'Change appears here once you have taken the CFI twice.', actionLabel: base ? 'Retake the CFI' : null, onAction: () => setView('cfi'),
-              note: change.length ? 'Changes are measured against your baseline. This is a NeuralFusion measure, not a clinical one.' : null }))));
-    }
 
     function DecisionVaultView({ user, setShowAuth, setView, cfiResult, cfiHistory, lessonProgress }) {
       const [decisions, setDecisions] = useState([]);
@@ -3920,13 +3506,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       border: '#ECE7DA', borderStrong: '#DED2AE',
       gold: NF_GOLD, goldDeep: '#0A2A6B', goldTint: '#FBF4E3', goldTintStrong: '#F5E7C4',
     };
-    const CP_JOURNEY = [
-      { step: '01', title: 'Measure',    desc: 'Take the CFI.',            view: 'cfi' },
-      { step: '02', title: 'Understand', desc: 'See your result.',          view: 'cfi' },
-      { step: '03', title: 'Train',      desc: 'Learn with short lessons.', view: 'lessons' },
-      { step: '04', title: 'Integrate',  desc: 'Think decisions through.',  view: 'protocol' },
-      { step: '05', title: 'Improve',    desc: 'Track your progress.',      view: 'analytics' },
-    ];
 
     function CPCard({ children, style }) {
       return React.createElement("div", { style: { background: CP.card, border: `1px solid ${CP.border}`, borderRadius: 18, ...style } }, children);
@@ -3937,21 +3516,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     }
 
     // One continuous bar for one scale (0-100). Never a type label, never a band.
-    function CPScaleBar({ scale, score }) {
-      const meta = scale === 'F' ? CFI_FRAGMENTATION_META : CFI_MODES[scale];
-      return (
-        React.createElement("div", { style: { padding: '18px 0', borderBottom: `1px solid ${CP.border}` } },
-          React.createElement("div", { style: { display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 10 } },
-            React.createElement("div", { style: { ...syne, fontSize: 15, fontWeight: 800, color: CP.ink, flex: 1 } }, meta.name),
-            React.createElement("div", { style: { ...syne, fontSize: 22, fontWeight: 800, color: CP.goldDeep } }, score, React.createElement("span", { style: { fontSize: 11, color: CP.faint, fontWeight: 500 } }, ' / 100'))
-          ),
-          React.createElement("div", { role: 'img', 'aria-label': `${meta.name}: ${score} out of 100`, style: { height: 8, background: CP.goldTint, borderRadius: 4, overflow: 'hidden', marginBottom: 10 } },
-            React.createElement("div", { style: { width: `${score}%`, height: '100%', background: CP.gold, borderRadius: 4, transition: 'width 0.6s ease' } })
-          ),
-          React.createElement("div", { style: { fontSize: 13, color: CP.muted, lineHeight: 1.6 } }, meta.means)
-        )
-      );
-    }
 
     function CPButton({ children, onClick, variant = 'primary', style }) {
       const base = { ...syne, fontSize: 13.5, fontWeight: 700, padding: '14px 24px', borderRadius: 999, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, transition: 'opacity 0.15s ease', border: '1px solid transparent' };
@@ -4095,8 +3659,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const leadKey = cfiLeadMode(scores);
       const leadMode = CFI_MODES[leadKey];
       const lowKey = cfiResult.lowest;
-      const lowMode = CFI_MODES[lowKey];
       const flags = cfiResult.flags || {};
+      const priorityKeys = [lowKey].concat(CFI_MODE_ORDER.filter(k => k !== lowKey).sort((a, b) => scores[a] - scores[b]).slice(0, 1));
       const answeredAlike = !!(flags.straight_lining || flags.possible_yes_saying);
 
       useEffect(() => {
@@ -4144,13 +3708,15 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
 
             user && shareResultId && E(NFRetestShare, { user, resultId: shareResultId }),
 
-            // 1. Your thinking pattern
-            E(CPCard, { style: { ...card, padding: '24px 22px', background: CP.ink, borderColor: CP.ink } },
-              E("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: CP.gold, marginBottom: 8, textTransform: 'uppercase' } }, 'Your thinking pattern'),
-              E("h2", { style: { ...syne, fontSize: 'clamp(26px,7vw,32px)', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px', lineHeight: 1.15 } }, leadMode.tag),
-              E("div", { style: { fontSize: 14.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.65 } }, `You reported leaning most on ${leadMode.name} thinking: ${leadMode.means.charAt(0).toLowerCase() + leadMode.means.slice(1)}`)),
+            // 1. Overall result
+            E(CPCard, { style: card },
+              E(CPEyebrow, null, 'Your overall result'),
+              E("div", { style: { display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 8 } },
+                E("div", { style: { ...syne, fontSize: 44, fontWeight: 800, color: CP.goldDeep, lineHeight: 1 } }, scores.C),
+                E("div", { style: { fontSize: 14, color: CP.faint } }, '/ 100 coordination')),
+              E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65 } }, 'Coordination is how well you switch between ways of thinking when one stalls, and check one against another.')),
 
-            // 2. Your four thinking modes
+            // 2. Four thinking modes
             E(CPCard, { style: card },
               E(CPEyebrow, null, 'Your four thinking modes'),
               CFI_MODE_ORDER.map(bar),
@@ -4159,28 +3725,28 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             answeredAlike && E("div", { role: 'note', style: { padding: '12px 16px', marginBottom: 14, background: CP.goldTint, border: `1px solid ${CP.borderStrong}`, borderRadius: 12, fontSize: 13, color: CP.text, lineHeight: 1.6 } },
               'Your answers were very similar across the questions, which can make a result less informative. If you answered quickly, consider retaking it.'),
 
-            // 3. Your coordination score
-            E(CPCard, { style: card },
-              E(CPEyebrow, null, 'Your coordination score'),
-              E("div", { style: { display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 8 } },
-                E("div", { style: { ...syne, fontSize: 44, fontWeight: 800, color: CP.goldDeep, lineHeight: 1 } }, scores.C),
-                E("div", { style: { fontSize: 14, color: CP.faint } }, '/ 100')),
-              E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65 } }, 'Coordination is how well you switch between ways of thinking when one stalls, and check one against another.')),
+            // 3. One interpretation
+            E(CPCard, { style: { ...card, padding: '24px 22px', background: CP.ink, borderColor: CP.ink } },
+              E("div", { style: { ...mono, fontSize: 11, letterSpacing: 1.5, color: CP.gold, marginBottom: 8, textTransform: 'uppercase' } }, 'Your thinking pattern'),
+              E("h2", { style: { ...syne, fontSize: 'clamp(26px,7vw,32px)', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px', lineHeight: 1.15 } }, leadMode.tag),
+              E("div", { style: { fontSize: 14.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.65 } }, `You reported leaning most on ${leadMode.name} thinking: ${leadMode.means.charAt(0).toLowerCase() + leadMode.means.slice(1)}`)),
 
-            // 4. One area to develop
+            // 4. Two priority development areas (the two lowest reported modes; uses the existing lowest mode first)
             E(CPCard, { style: { ...card, borderColor: CP.borderStrong } },
-              E(CPEyebrow, null, 'One area to develop'),
-              E("h2", { style: { ...syne, fontSize: 19, fontWeight: 800, color: CP.ink, margin: '0 0 6px' } }, `${lowMode.name} (${scores[lowKey]} / 100)`),
-              E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65, marginBottom: 12 } }, `This is your lowest score. ${lowMode.means}`),
-              E("div", { style: { padding: '12px 14px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}` } },
-                E("div", { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.faint, marginBottom: 4 } }, 'TRY THIS'),
-                E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.6 } }, lowMode.practice))),
+              E(CPEyebrow, null, 'Two areas to develop first'),
+              priorityKeys.map((k, i) => E("div", { key: k, style: { marginTop: i ? 16 : 0 } },
+                E("h2", { style: { ...syne, fontSize: 18, fontWeight: 800, color: CP.ink, margin: '0 0 6px' } }, `${i + 1}. ${CFI_MODES[k].name} (${scores[k]} / 100)`),
+                E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.65, marginBottom: 10 } }, CFI_MODES[k].means),
+                E("div", { style: { padding: '12px 14px', background: CP.surface, borderRadius: 12, border: `1px solid ${CP.border}` } },
+                  E("div", { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.faint, marginBottom: 4 } }, 'TRY THIS'),
+                  E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.6 } }, CFI_MODES[k].practice))))),
 
             // 5. Save your results + continue
             E(CPCard, { style: { ...card, padding: '22px 20px 20px' } },
               saveBlock,
               E("div", { className: "nf-cp-noprint", style: { marginTop: saveBlock ? 18 : 0 } },
-                E(CPButton, { onClick: () => setView('home'), style: { width: '100%' } }, 'Continue to NeuralFusion'))),
+                E("div", { style: { fontSize: 14, color: CP.text, lineHeight: 1.6, marginBottom: 12 } }, 'Your next step is Lesson 1.'),
+                E(CPButton, { onClick: () => setView('lessons'), style: { width: '100%' } }, 'Begin training'))),
 
             E("div", { className: "nf-cp-noprint", style: { textAlign: 'center' } },
               E("button", { type: 'button', onClick: onRetake, style: { background: 'none', border: 'none', color: CP.muted, fontSize: 13, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 } }, 'Retake assessment')),
@@ -4640,6 +4206,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     // Change is shown as signed points per scale (later minus earlier). A higher score means the person reported that
     // kind of thinking more often, not that the result is "better", so no scale is ever labelled improved or worse.
     // Clarity Delta ("your change") is defined as the change in the Coordination score between attempts.
+    const useLabStats = (window.NF_LAB && window.NF_LAB.useLabStats) || (() => ({ loading: false, failed: true, summary: null }));
     function AnalyticsView({ cfiResult, lessonProgress, cfiHistory=[], setView, user }) {
       const E = React.createElement;
       const completedLessons = countCompletedLessons(lessonProgress);
@@ -4658,56 +4225,90 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const scoreRow = (s) => E("div", { key: s, style: rowStyle },
         E("span", { style: { color: C.text } }, CFI_MODES[s].name),
         E("span", { style: { color: C.text } }, cfiResult.scores[s] + ' / 100'));
-      const fragRow = E("div", { key: 'F', style: rowStyle },
-        E("span", { style: { color: C.text } }, 'Fragmentation (lower = more integrated)'),
-        E("span", { style: { color: C.text } }, (cfiResult && cfiResult.fragmentation != null ? cfiResult.fragmentation : '-') + ' / 100'));
       const changeRow = (s) => E("div", { key: s, style: rowStyle },
         E("span", { style: { color: C.text } }, CFI_MODES[s].name),
         E("span", { style: { color: C.muted } }, cfiPointsText(change[s])));
       const latest = cfiResult && cfiResult.scores ? cfiResult : null;
+      const lab = useLabStats(sb, user);
+      const ls = lab.summary;
+      const sec = (question, ...kids) => E("section", { className: "card", style: box, 'aria-label': question },
+        E("h2", { style: { ...syne, fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 14px', lineHeight: 1.25 } }, question), ...kids);
+      const row = (label, value, key) => E("div", { key: key || label, style: rowStyle }, E("span", { style: { color: C.text } }, label), E("span", { style: { color: C.muted, textAlign: 'right' } }, value));
+      const note = (t) => E("div", { style: { ...small, marginTop: 12 } }, t);
+      const inProgressLesson = LESSONS.find(l => { const pr = lessonProgress[l.id] || 0; return pr > 0 && pr < 100; });
+      const allLessonsDone = completedLessons === LESSONS.length;
+      const rec = getAcademyRecommendation(latest, lessonProgress);
+      // Two lowest reported modes from the latest CFI (display only; scores are not recalculated).
+      const cfiPriority = latest ? CFI_MODE_ORDER.slice().sort((x, y) => latest.scores[x] - latest.scores[y]).slice(0, 2) : [];
+      const labWeak = ls && ls.enough ? ls.dims.filter(d => d.avg < 1.5).slice(0, 2) : [];
+      const labText = lab.failed ? 'Practice results are unavailable right now.' : lab.loading ? 'Loading practice\u2026' : null;
+
       return E("div", { style: { paddingTop: 80, paddingBottom: 100 } },
         E("div", { style: { maxWidth: 760, margin: '0 auto', padding: '40px 24px' } },
           E("h1", { style: { ...syne, fontSize: 'clamp(24px,5vw,34px)', fontWeight: 800, color: C.text, marginBottom: 24 } }, 'My progress'),
-          !latest
-            ? E("div", { className: "card", style: box }, E("div", { style: big }, 'You have not taken the CFI yet'), E("div", { style: small }, 'Take the ' + Math.ceil(CFI_ITEMS.length * 12 / 60) + '-minute test and this page will show how your scores change over time.'), btn('Take the CFI', 'cfi'))
-            : E("div", { className: "card", style: box },
-                E("div", { style: eyebrow }, 'Your latest result'),
-                CFI_SCALE_ORDER.map(scoreRow),
-                fragRow,
-                E("div", { style: { ...small, marginTop: 12 } }, 'Each score runs from 0 to 100 and shows how often you said you do that kind of thinking. A higher score is not automatically better.'),
-                btn('See my full result', 'cfi', true)),
-          latest ? E("div", { className: "card", style: box },
-            E("div", { style: eyebrow }, 'Your change'),
-            change === null
-              ? E("div", { style: small }, 'Take the CFI again after a few lessons to see how your scores have moved.')
-              : E("div", null,
-                  E("div", { style: big }, 'Clarity Delta: ' + cfiPointsText(change.C)),
-              E("div", { style: { ...small, marginBottom: 12 } }, 'Clarity Delta is the change in your reported Coordination score between CFI assessments. It is shown separately from the change in Fragmentation.'),
-              [
-                ['Baseline Coordination', first.scores.C + ' / 100'],
-                ['Current Coordination', last.scores.C + ' / 100'],
-                ['Clarity Delta (Coordination change)', (change.C > 0 ? '+' : '') + change.C],
-                ['Baseline Fragmentation', first.fragmentation + ' / 100'],
-                ['Current Fragmentation', last.fragmentation + ' / 100'],
-                ['Fragmentation change (lower means more integrated)', (change.F > 0 ? '+' : '') + change.F],
-              ].map((r) => E("div", { key: r[0], style: rowStyle }, E("span", { style: { color: C.text } }, r[0]), E("span", { style: { color: C.text } }, r[1]))),
-              E("div", { style: { ...small, margin: '14px 0' } }, 'Compared with your first CFI. These are self-reported differences. They do not establish cause or show an objective change in thinking ability, and the CFI is early-stage and not independently validated. The mode scores are shown below for reference.'),
-              CFI_MODE_ORDER.map(changeRow)),
-            change === null ? btn('Take the CFI again', 'cfi', true) : null) : null,
-          hist.length > 0 ? E("div", { className: "card", style: box },
-            E("div", { style: eyebrow }, 'Your tests'),
-            hist.slice().reverse().map((r, i) => E("div", { key: r.id || i, style: rowStyle },
-              E("span", { style: { color: C.text } }, new Date(r.created_at).toLocaleDateString()),
-              E("span", { style: { color: C.muted } }, CFI_SCALE_ORDER.map(s => CFI_MODES[s].name + ' ' + r.scores[s]).concat('Fragmentation ' + r.fragmentation).join(' · '))))) : null,
-          E("div", { className: "card", style: box },
-            E("div", { style: eyebrow }, 'Lessons'),
-            E("div", { style: big }, completedLessons + (completedLessons === 1 ? ' lesson done' : ' lessons done')),
-            btn(completedLessons ? 'Keep learning' : 'Start learning', 'lessons', true)),
-          E("div", { className: "card", style: box },
-            E("div", { style: eyebrow }, 'Decisions'),
-            E("div", { style: big }, decisions.length + (decisions.length === 1 ? ' decision saved' : ' decisions saved')),
-            decisions.length ? E("div", { style: small }, reviewed + ' reviewed so far.') : E("div", { style: small }, 'Think a real decision through and save it here.'),
-            btn('Open my decisions', 'decisions', true))));
+
+          // 1. What have I completed?
+          sec('What have I completed?',
+            row('Lessons', completedLessons + ' of ' + LESSONS.length + ' completed' + (inProgressLesson ? ' (Lesson ' + inProgressLesson.id + ' in progress)' : '')),
+            row('Practice exercises', labText || (user ? (ls ? ls.uniq : 0) + ' of ' + (ls ? ls.total : '') + ' completed' : 'Sign in to track')),
+            row('Decisions', decisions.length + ' saved, ' + reviewed + ' reviewed'),
+            row('CFI assessments', hist.length + (hist.length === 1 ? ' taken' : ' taken')),
+            note('Completing lessons and exercises shows what you have done. It does not show how well you can think. That is the next section.'),
+            decisions.length > 0 && E("div", { style: { marginTop: 4 } }, btn('Open my decisions', 'decisions', true))),
+
+          // 2. What can I currently demonstrate?
+          sec('What can I currently demonstrate?',
+            E("div", { style: { fontSize: 13, letterSpacing: 1, color: C.cyan, textTransform: 'uppercase', marginBottom: 6 } }, 'In practice exercises'),
+            labText ? E("div", { style: small }, labText)
+              : !user ? E("div", { style: small }, 'Sign in and complete practice exercises to see this.')
+              : ls && ls.enough
+                ? E("div", null, ls.dims.slice().reverse().map(d => row(d.label, d.status, d.dim)),
+                    note('Based on how fully you worked through ' + ls.attempts + ' exercise attempts. It is not a test score or a measure of ability.'))
+                : E("div", { style: small }, 'Complete ' + (3 - (ls ? ls.attempts : 0)) + ' more practice ' + ((3 - (ls ? ls.attempts : 0)) === 1 ? 'exercise' : 'exercises') + ' to see this. Until then there is not enough to say.'),
+            E("div", { style: { fontSize: 13, letterSpacing: 1, color: C.cyan, textTransform: 'uppercase', margin: '20px 0 6px' } }, 'What you reported (CFI)'),
+            !latest ? E("div", { style: small }, 'You have not taken the CFI yet.')
+              : E("div", null, CFI_SCALE_ORDER.map(scoreRow),
+                  note('Self-reported: how often you said you use each kind of thinking. It is not a measure of what you can do, and a higher score is not automatically better.')),
+            !latest && btn('Take the CFI', 'cfi', true)),
+
+          // 3. What should I practise next?
+          sec('What should I practise next?',
+            allLessonsDone ? E("div", { key: 'l', style: { ...small, marginBottom: 12 } }, 'You have completed all ' + LESSONS.length + ' lessons.')
+              : E("div", { key: 'l', style: { marginBottom: 14 } },
+                  E("div", { style: { fontSize: 16, color: C.text, fontWeight: 600 } }, 'Lesson ' + rec.lesson.id + ': ' + rec.lesson.title),
+                  E("div", { style: small }, rec.reason)),
+            labWeak.length > 0 && E("div", { key: 'w', style: { marginBottom: 14 } },
+              E("div", { style: { fontSize: 16, color: C.text, fontWeight: 600 } }, 'In practice exercises, give more detail to:'),
+              labWeak.map(d => E("div", { key: d.dim, style: { ...small, marginTop: 4 } }, E("strong", { style: { color: C.text } }, d.label + '. '), d.hint))),
+            cfiPriority.length > 0 && E("div", { key: 'c', style: { ...small, marginBottom: 14 } }, 'Your two lowest reported modes: ' + cfiPriority.map(k => CFI_MODES[k].name).join(' and ') + '.'),
+            E("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
+              !allLessonsDone && E("button", { key: 'bl', className: 'btn-primary', onClick: () => setView('lessons'), style: { marginTop: 4, minHeight: 48 } }, (lessonProgress[rec.lesson.id] || 0) > 0 ? 'Continue Lesson ' + rec.lesson.id : 'Start Lesson ' + rec.lesson.id),
+              E("button", { key: 'bp', className: allLessonsDone ? 'btn-primary' : 'btn-outline', onClick: () => setView('practice'), style: { marginTop: 4, minHeight: 48 } }, ls && ls.uniq > 0 ? 'Continue practising' : 'Start practising'))),
+
+          // Detail kept from the earlier screen: CFI change over time and the list of attempts.
+          hist.length > 0 && E("details", { className: "card", style: { ...box, padding: '8px 28px' } },
+            E("summary", { style: { cursor: 'pointer', minHeight: 48, display: 'flex', alignItems: 'center', fontSize: 16, fontWeight: 600, color: C.text } }, 'CFI history and change'),
+            E("div", { style: { paddingBottom: 12 } },
+              change === null
+                ? E("div", { style: small }, 'Take the CFI again after a few lessons to see how your scores have moved.')
+                : E("div", null,
+                    E("div", { style: big }, 'Clarity Delta: ' + cfiPointsText(change.C)),
+                    E("div", { style: { ...small, marginBottom: 12 } }, 'Clarity Delta is the change in your reported Coordination score between CFI assessments. It is shown separately from the change in Fragmentation.'),
+                    [
+                      ['Baseline Coordination', first.scores.C + ' / 100'],
+                      ['Current Coordination', last.scores.C + ' / 100'],
+                      ['Clarity Delta (Coordination change)', (change.C > 0 ? '+' : '') + change.C],
+                      ['Baseline Fragmentation', first.fragmentation + ' / 100'],
+                      ['Current Fragmentation', last.fragmentation + ' / 100'],
+                      ['Fragmentation change (lower means more integrated)', (change.F > 0 ? '+' : '') + change.F],
+                    ].map((r) => E("div", { key: r[0], style: rowStyle }, E("span", { style: { color: C.text } }, r[0]), E("span", { style: { color: C.text } }, r[1]))),
+                    E("div", { style: { ...small, margin: '14px 0' } }, 'Compared with your first CFI. These are self-reported differences. They do not establish cause or show an objective change in thinking ability, and the CFI is early-stage and not independently validated.'),
+                    CFI_MODE_ORDER.map(changeRow)),
+              E("div", { style: { ...eyebrow, marginTop: 20 } }, 'Your tests'),
+              hist.slice().reverse().map((r, i) => E("div", { key: r.id || i, style: rowStyle },
+                E("span", { style: { color: C.text } }, new Date(r.created_at).toLocaleDateString()),
+                E("span", { style: { color: C.muted } }, CFI_SCALE_ORDER.map(s2 => CFI_MODES[s2].name + ' ' + r.scores[s2]).concat('Fragmentation ' + r.fragmentation).join(' \u00b7 '))))),
+              btn('See my full result', 'cfi', true))));
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -4910,6 +4511,14 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         solved && E(CPCard, { style: { padding: '16px 18px', marginTop: 14 } }, E('p', { style: { fontSize: 14, color: CP.text, lineHeight: 1.7, margin: 0 } }, s.done)));
     }
 
+    // Four-phase view of the existing stage types. Presentation only: no lesson content or stored data changes.
+    const NF_PHASES = [
+      { id: 'learn', label: 'Learn', desc: 'Understand the skill through short examples.' },
+      { id: 'practise', label: 'Practise', desc: 'Work through a guided exercise.' },
+      { id: 'demonstrate', label: 'Demonstrate', desc: 'Apply the skill to a problem of your own.' },
+      { id: 'reflect', label: 'Reflect', desc: 'Look back at how you reasoned. Optional.' },
+    ];
+    const NF_PHASE_OF_TYPE = { reveal: 'learn', cards: 'learn', explore: 'learn', order: 'learn', guided: 'practise', apply: 'demonstrate', reflect: 'reflect' };
     function LessonJourney({ lesson, user, lessonProgress, onProgress, onExit, onSignIn, onNext }) {
       const E = React.createElement;
       const cfg = NF_JOURNEY[lesson.id] || NF_JOURNEY_REMOTE[lesson.id];
@@ -4924,6 +4533,10 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const timers = React.useRef({});
       const topRef = React.useRef(null);
       const completed = (lessonProgress[lesson.id] || 0) === 100;
+      // Phase of each stage; an unrecognised stage type inherits the phase before it.
+      const phaseAt = stages.map((x, i) => NF_PHASE_OF_TYPE[x.type] || null);
+      for (let i = 0; i < phaseAt.length; i++) { if (!phaseAt[i] && i > 0 && i < phaseAt.length - 1) phaseAt[i] = phaseAt[i - 1] || 'learn'; }
+      const phaseName = (id) => (NF_PHASES.find(x => x.id === id) || {}).label;
 
       useEffect(() => {
         let dead = false;
@@ -5015,6 +4628,9 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             E(CPCard, { style: { padding: '18px 18px', marginBottom: 12 } },
               E('div', { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.goldDeep, marginBottom: 6 } }, 'THIS LESSON INTRODUCES'), p(cfg.introduces, { margin: '0 0 12px' }),
               E('div', { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.goldDeep, marginBottom: 6 } }, 'WHY IT MATTERS'), p(cfg.why, { margin: 0 })),
+            E(CPCard, { style: { padding: '18px 18px', marginBottom: 12 } },
+              E('div', { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.goldDeep, marginBottom: 6 } }, 'HOW THIS LESSON WORKS'),
+              NF_PHASES.filter(ph => phaseAt.indexOf(ph.id) !== -1).map(ph => p(ph.label + '. ' + ph.desc, { margin: '0 0 4px' }))),
             E(CPCard, { style: { padding: '18px 18px' } },
               E('div', { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.goldDeep, marginBottom: 6 } }, 'BY THE END YOU WILL BE ABLE TO'),
               cfg.outcome.map((o, i) => p('\u2022 ' + o, { margin: '0 0 4px' }))));
@@ -5045,7 +4661,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             E('div', { style: { fontSize: 13, color: gpDone ? '#3E7CA6' : CP.muted } }, gpDone ? 'Guided practice complete.' : 'Fill every step to complete the guided practice.'));
         }
         if (s.type === 'apply') {
-          return E('div', null, p(s.prompt, { fontWeight: 600 }),
+          return E('div', null, p('Choose a situation you have not already worked through in this lesson. Using a new problem shows whether you can apply the skill, not just repeat the example.', { fontSize: 14, color: CP.muted }), p(s.prompt, { fontWeight: 600 }),
             E('p', { style: { fontSize: 13, color: CP.muted, lineHeight: 1.6, margin: '0 0 12px' } }, 'Please avoid highly personal, confidential or sensitive details. ' + (user ? 'Your response is saved to your account so you can return to it.' : 'Sign in to save your response.')),
             area(s.id, 'Your response', 6));
         }
@@ -5084,7 +4700,14 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             E('button', { type: 'button', onClick: onExit, style: { minHeight: 44, background: 'none', border: 'none', color: CP.muted, fontSize: 14, cursor: 'pointer', padding: 0 } }, '\u2190 Lessons'),
             E('div', { style: { ...mono, fontSize: 10, letterSpacing: 1, color: CP.muted } }, 'STAGE ' + (pos + 1) + ' OF ' + stages.length)),
           E('div', { style: { height: 4, background: CP.goldTint, borderRadius: 2, overflow: 'hidden', marginBottom: 10 } }, E('div', { style: { width: Math.round(100 * (pos + 1) / stages.length) + '%', height: '100%', background: CP.goldDeep, transition: 'width .3s' } })),
-          s.type !== 'orient' && s.type !== 'complete' && E('div', { style: { ...mono, fontSize: 11, letterSpacing: 1, color: CP.goldDeep, marginBottom: 14, textTransform: 'uppercase' } }, s.label),
+          E('ol', { 'aria-label': 'Lesson phases', style: { display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 16px', padding: 0 } }, NF_PHASES.filter(ph => phaseAt.indexOf(ph.id) !== -1).map(ph => {
+            const idxs = phaseAt.map((x, i) => x === ph.id ? i : -1).filter(i => i >= 0);
+            const done = idxs.every(i => i < pos), cur = phaseAt[pos] === ph.id;
+            return E('li', { key: ph.id, 'aria-current': cur ? 'step' : undefined, style: { flex: 1, minWidth: 0 } },
+              E('div', { style: { height: 3, borderRadius: 2, marginBottom: 4, background: done ? '#3E7CA6' : cur ? CP.goldDeep : CP.border } }),
+              E('div', { style: { fontSize: 11.5, color: cur ? CP.ink : CP.muted, fontWeight: cur ? 700 : 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, ph.label));
+          })),
+          s.type !== 'orient' && s.type !== 'complete' && E('div', { style: { ...mono, fontSize: 11, letterSpacing: 1, color: CP.goldDeep, marginBottom: 14, textTransform: 'uppercase' } }, (phaseName(phaseAt[pos]) ? phaseName(phaseAt[pos]) + ' \u00b7 ' : '') + s.label),
           loadErr && E('div', { role: 'alert', style: { fontSize: 13, color: '#C24545', marginBottom: 12 } }, 'Your saved answers could not be loaded. You can continue, but earlier answers may not appear.'),
           !user && E('div', { style: { fontSize: 13, color: CP.muted, marginBottom: 12 } }, 'You are not signed in. Your answers will not be saved. ', E('button', { type: 'button', onClick: onSignIn, style: { background: 'none', border: 'none', padding: 0, font: 'inherit', color: CP.goldDeep, textDecoration: 'underline', cursor: 'pointer' } }, 'Sign in')),
           !ready ? E('div', { style: { color: CP.muted, fontSize: 14 } }, 'Loading your lesson...') : E('div', { key: s.id }, renderStage(s)),
@@ -5482,7 +5105,8 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       ] },
       { title: 'INDIVIDUALS', items: [
         { label: 'Take the CFI', v: 'cfi' },
-        { label: 'Cognitive Training', v: 'lessons' },
+        { label: 'Training', v: 'lessons' },
+        { label: 'Practise Your Thinking', v: 'practice' },
         { label: 'Executive Programme', href: '/executive' },
       ] },
       { title: 'ACADEMIA', items: [
@@ -5553,7 +5177,6 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
         { label:'How to think more clearly', href:'/blog/how-to-think-more-clearly' },
         { label:'How to make decisions under pressure', href:'/blog/how-to-make-decisions-under-pressure' },
         { label:'Signs your thinking is scattered', href:'/blog/signs-of-cognitive-fragmentation' },
-        { label:'Using AI without losing critical thinking', href:'/blog/how-to-use-ai-without-losing-critical-thinking' },
         { label:'All articles', href:'/blog' },
       ];
       return (
@@ -6629,7 +6252,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
       const viewProps = { refreshCfiHistory, authLoading, setView, user, session, setShowAuth, openAuth, cfiResult, setCfiResult, cfiHistory, lessonProgress, setLessonProgress, accessCtx, requestsByFeature, openRequestModal, refreshAccess: () => (user ? loadAccess(user) : Promise.resolve()) };
 
       return (
-        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, requestFeatureId && React.createElement(RequestAccessModal, {feature: features[requestFeatureId] || NFAccess.FALLBACK_FEATURES[requestFeatureId] || { id: requestFeatureId, name: 'this feature' }, user, profile, onClose: () => setRequestFeatureId(null), onSubmitted: (fid) => setRequestsByFeature(p => ({ ...p, [fid]: 'Pending' }))}), showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), claimNotice && React.createElement("div", {role:'status', style:{position:'fixed', top:72, left:12, right:12, maxWidth:560, margin:'0 auto', zIndex:950, padding:'14px 44px 14px 18px', borderRadius:14, background: claimNotice.ok ? '#0A2A6B' : '#FFF6DB', color: claimNotice.ok ? '#FFFFFF' : '#111827', border:'1px solid #E8B931', fontSize:14, lineHeight:1.6, boxShadow:'0 6px 24px rgba(0,0,0,0.25)'}}, claimNotice.ok ? 'Your email is verified and your CFI results are saved to your account. Welcome to your dashboard.' : 'We could not add your earlier anonymous result to your account because its save window has ended. You can retake the CFI any time.', React.createElement("button", {onClick:()=>setClaimNotice(null), 'aria-label':'Dismiss', style:{position:'absolute', top:8, right:10, background:'none', border:'none', color:'inherit', fontSize:20, cursor:'pointer'}}, '\u00d7')), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='record'      && React.createElement(ThinkingRecordView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='pressure'    && React.createElement(PressureModeView, viewProps), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
+        React.createElement("div", {style: { background:C.void, minHeight:'100vh', color:C.text }}, requestFeatureId && React.createElement(RequestAccessModal, {feature: features[requestFeatureId] || NFAccess.FALLBACK_FEATURES[requestFeatureId] || { id: requestFeatureId, name: 'this feature' }, user, profile, onClose: () => setRequestFeatureId(null), onSubmitted: (fid) => setRequestsByFeature(p => ({ ...p, [fid]: 'Pending' }))}), showAuth && React.createElement(AuthModal, {initialTab: authInitialTab, onClose: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }, onSuccess: ()=>{ setShowAuth(false); setAuthInitialTab('login'); }}), React.createElement(Navbar, {view: view, setView: setView, user: user, profile: profile, setShowAuth: setShowAuth, onSignOut: handleSignOut, authLoading: authLoading, hasOrg: hasOrg}), claimNotice && React.createElement("div", {role:'status', style:{position:'fixed', top:72, left:12, right:12, maxWidth:560, margin:'0 auto', zIndex:950, padding:'14px 44px 14px 18px', borderRadius:14, background: claimNotice.ok ? '#0A2A6B' : '#FFF6DB', color: claimNotice.ok ? '#FFFFFF' : '#111827', border:'1px solid #E8B931', fontSize:14, lineHeight:1.6, boxShadow:'0 6px 24px rgba(0,0,0,0.25)'}}, claimNotice.ok ? 'Your email is verified and your CFI results are saved to your account. Welcome to your dashboard.' : 'We could not add your earlier anonymous result to your account because its save window has ended. You can retake the CFI any time.', React.createElement("button", {onClick:()=>setClaimNotice(null), 'aria-label':'Dismiss', style:{position:'absolute', top:8, right:10, background:'none', border:'none', color:'inherit', fontSize:20, cursor:'pointer'}}, '\u00d7')), React.createElement("main", {key: user ? user.id : 'anon'}, view==='home'        && React.createElement(HomeView, viewProps), view==='feed'        && React.createElement(HomeView, Object.assign({}, viewProps, { mode: 'feed' })), view==='cfi'         && React.createElement(CFIView, viewProps), view==='protocol'    && React.createElement(ProtocolView, viewProps), view==='practice'    && window.NF_LAB && React.createElement(window.NF_LAB.LabView, Object.assign({ sb: sb }, viewProps)), view==='decisions'   && React.createElement(DecisionVaultView, viewProps), view==='verify'      && React.createElement(VerifyCredentialView, null), view==='analytics'   && React.createElement(AnalyticsView, viewProps), view==='lessons'     && React.createElement(LessonsView, viewProps), view==='legal'       && React.createElement(LegalView, {setView: setView}), view==='teams'       && React.createElement(window.NF_ORG.TeamsLanding, {user: user, setShowAuth: setShowAuth, setView: setView, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='org'         && React.createElement(window.NF_ORG.OrgPortal, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='join'        && React.createElement(window.NF_ORG.JoinPage, {user: user, session: session, setView: setView, setShowAuth: setShowAuth, openAuth: openAuth, onOrgsChanged: l => setHasOrg(l.length > 0)}), view==='admin'       && profile?.is_admin === true && React.createElement(AdminView, {user: user, setView: setView})), React.createElement(Footer, {setView: setView, user: user}), React.createElement(BottomNav, {view: view, setView: setView, user: user, hasOrg: hasOrg}))
       );
     }
 
