@@ -2158,7 +2158,7 @@ function LandingView({ setView, setShowAuth }) {
     ['Is this a medical test or a personality test?', 'No. The CFI is not a diagnosis, a personality label or an intelligence test. It describes how you report working through problems and decisions today.'],
     ['How long does the CFI take?', '40 questions, about 8 minutes.'],
     ['What is NeuralFusion?', 'A Cognitive Performance Operating System: a structured way to understand how you think, recognise cognitive fragmentation and practise integrating the Four Thinking Modes. It develops your own reasoning, problem-solving and decision-making.'],
-    ['Is it free?', 'The CFI and the first lesson are free. Lessons 2 to 5 and the Supplementary Learning Resources are a one-time payment. Teams can share one link and take the CFI and lessons together.'],
+    ['Is it free?', 'The 40-question CFI, your personal profile, an introduction to the Four Thinking Modes, foundational exercises and the first lesson are free. Further training is optional and available individually. Organisations can enquire about team and institutional programmes.'],
     ['What happens to my data?', null],
   ];
 
@@ -2219,8 +2219,6 @@ function LandingView({ setView, setShowAuth }) {
     .nfl .five h3 { font-size:19px; }
     .nfl .five p { color:var(--mu); margin-top:10px; font-size:15px; }
     .nfl .five .st { font:700 13px 'Space Mono',monospace; color:#7A5800; margin-bottom:6px; display:block; }
-    .nfl .hero .aud { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:22px; font-size:15px; }
-    .nfl .hero .aud a { color:#FFD76A; text-decoration:underline; min-height:44px; display:inline-flex; align-items:center; }
     @media (max-width: 1000px) { .nfl .five { grid-template-columns:repeat(2,1fr); } }
     .nfl .three .st { font:700 13px 'Space Mono',monospace; color:#7A5800; margin-bottom:6px; display:block; }
 
@@ -2266,15 +2264,39 @@ function LandingView({ setView, setShowAuth }) {
     .nfl .uses h3 { font-size:18px; }
     .nfl .uses p { font-size:15.5px; color:var(--mu); margin-top:6px; }
 
-    .nfl .paths { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:44px; }
-    .nfl .path { background:#fff; border:1px solid var(--ln); padding:30px 26px 28px; display:flex; flex-direction:column; }
-    .nfl .path.first { border-top:4px solid var(--bl); }
-    .nfl .path.second { border-top:4px solid var(--vi); }
-    .nfl .path.third { border-top:4px solid var(--nv3); }
-    .nfl .path h3 { font-size:22px; }
-    .nfl .path p { color:var(--mu); margin:10px 0 24px; font-size:16px; flex:1; }
-    .nfl .path .btn { align-self:flex-start; }
-
+    .nfl .hero.two { padding:64px 0 72px; text-align:center; }
+    .nfl .hero.two .sub { margin:20px auto 0; max-width:640px; }
+    .nfl .pcards { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin:44px auto 0; max-width:960px; text-align:left; }
+    .nfl .pcard { background:#fff; color:var(--ink); border-radius:10px; padding:32px 30px 30px; display:flex; flex-direction:column; border-top:5px solid var(--bl); }
+    .nfl .pcard.org { background:var(--nv2); color:#fff; border:1.5px solid #3A5CA8; border-top:5px solid #7FB2FF; }
+    .nfl .pcard .tag { font:700 12px 'Space Mono',monospace; letter-spacing:0.14em; text-transform:uppercase; color:#7A5800; margin:0 0 10px; }
+    .nfl .pcard.org .tag { color:#9CC4FF; }
+    .nfl .pcard h2 { font-size:clamp(26px,3vw,34px) !important; margin:0; }
+    .nfl .pcard p.who { margin:12px 0 26px; flex:1; font-size:16.5px; color:var(--mu); }
+    .nfl .pcard.org p.who { color:#E3EAFB; }
+    .nfl .pcard .btn { align-self:flex-start; }
+    .nfl .pcard.org .btn { background:#7FB2FF; color:#061431; font-weight:800; }
+    .nfl .pcard.org .btn:hover { background:#A9CBFF; }
+    .nfl .hero.two .eyebrow, .nfl .hero.two .micro { max-width:760px; margin-left:auto; margin-right:auto; text-align:center; }
+    .nfl .hero .micro { font-size:14.5px; color:#D3DCF0; margin-top:22px; }
+    .nfl .two2 { display:grid; grid-template-columns:repeat(2,1fr); gap:28px; margin-top:40px; }
+    .nfl .box { background:#fff; border:1px solid var(--ln); border-top:4px solid var(--bl); padding:28px 26px 26px; display:flex; flex-direction:column; }
+    .nfl .box.alt2 { border-top-color:var(--nv3); }
+    .nfl .box h3 { font-size:22px; }
+    .nfl .box .kick { font:700 12px 'Space Mono',monospace; letter-spacing:0.12em; text-transform:uppercase; color:#7A5800; margin:0 0 8px; }
+    .nfl .box ul { list-style:none; margin:16px 0 22px; padding:0; flex:1; }
+    .nfl .box li { padding:9px 0 9px 26px; border-top:1px solid var(--ln); position:relative; font-size:16px; color:var(--ink); }
+    .nfl .box li::before { content:''; position:absolute; left:2px; top:17px; width:9px; height:9px; background:var(--bl); border-radius:50%; }
+    .nfl .box .note2 { font-size:14.5px; color:var(--mu); margin:-8px 0 20px; }
+    .nfl .box .btn { align-self:flex-start; }
+    .nfl .sec.dark .box { background:var(--nv2); border-color:#3A5CA8; border-top-color:#7FB2FF; color:#fff; }
+    .nfl .sec.dark .box li { border-top-color:#3A5CA8; color:#fff; }
+    .nfl .sec.dark .box li::before { background:#7FB2FF; }
+    .nfl .sec.dark .box .kick { color:#9CC4FF; }
+    .nfl .sec.dark .box .note2 { color:#D3DCF0; }
+    .nfl .sec.dark .box .btn.pri { background:#7FB2FF; color:#061431; }
+    .nfl .sec.dark .box .btn.ghost { border-color:#7FB2FF; }
+    .nfl .who2 { margin-top:14px; max-width:720px; }
     .nfl .links { list-style:none; margin:36px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
     .nfl .links a { display:block; padding:16px 18px; border:1px solid #3A5CA8; text-decoration:none; font-weight:600; min-height:56px; }
     .nfl .links a:hover { border-color:var(--ca); }
@@ -2293,7 +2315,7 @@ function LandingView({ setView, setShowAuth }) {
 
     @media (max-width: 960px) {
       .nfl .hero-grid, .nfl .cfi { grid-template-columns:1fr; gap:40px; }
-      .nfl .three, .nfl .five, .nfl .paths, .nfl .links { grid-template-columns:1fr; }
+      .nfl .three, .nfl .five, .nfl .pcards, .nfl .two2, .nfl .links { grid-template-columns:1fr; }
       .nfl .modes { grid-template-columns:repeat(2,1fr); }
       .nfl .mode + .mode { border-left:0; } .nfl .mode:nth-child(even) { border-left:1px solid #3A5CA8; } .nfl .mode:nth-child(n+3) { border-top:1px solid #3A5CA8; }
       .nfl .loop { grid-template-columns:1fr; }
@@ -2306,47 +2328,70 @@ function LandingView({ setView, setShowAuth }) {
       .nfl .sec { padding:64px 0; } .nfl .hero { padding:48px 0 56px; }
       .nfl .modes { grid-template-columns:1fr; } .nfl .mode:nth-child(even) { border-left:0; } .nfl .mode + .mode { border-top:1px solid #3A5CA8; }
       .nfl .panel { padding:26px 22px; } .nfl .btn { width:100%; }
+      .nfl .pcard { padding:26px 22px 24px; } .nfl .pcard .btn, .nfl .box .btn { align-self:stretch; }
     }
   `);
 
   const section = (id, cls, children) => E('section', { id, className: 'sec ' + (cls || ''), 'aria-labelledby': id ? id + '-h' : undefined }, E('div', { className: 'w' }, children));
   const h2 = (id, t) => E('h2', { key: 'h2', id: id + '-h' }, t);
 
-  // Hero figure: four modes converge into one judgment.
-  const node = (x, y, c, label, dy) => E('g', { key: label },
-    E('circle', { cx: x, cy: y, r: 30, fill: '#0D2757', stroke: c, strokeWidth: 2.5 }),
-    E('circle', { cx: x, cy: y, r: 9, fill: c }),
-    E('text', { x, y: y + dy, textAnchor: 'middle', fill: '#DCE3F8', fontSize: 14, fontFamily: 'Satoshi,sans-serif' }, label));
-  const curve = (d, c, k) => E('path', { key: k, d, pathLength: 1, className: 'draw', fill: 'none', stroke: c, strokeWidth: 2.5, strokeLinecap: 'round' });
-  const figure = E('svg', { viewBox: '0 0 480 460', role: 'img', 'aria-label': 'Four thinking modes, Analytical, Intuitive, Associative and Reflective, converging into one integrated judgment.' },
-    E('circle', { cx: 240, cy: 230, r: 214, fill: 'none', stroke: '#33427F', strokeWidth: 1.5, strokeDasharray: '3 7' }),
-    E('text', { x: 240, y: 28, textAnchor: 'middle', fill: '#D3DCF0', fontSize: 13, fontFamily: 'Satoshi,sans-serif' }, 'Four modes, one coordinated process'),
-    curve('M96 98 C 150 120 190 170 214 206', '#FFD76A', 'a'),
-    curve('M384 98 C 330 120 290 170 266 206', '#7FB2FF', 'i'),
-    curve('M96 362 C 150 340 190 290 214 254', '#F2A33A', 's'),
-    curve('M384 362 C 330 340 290 290 266 254', '#DCE6FF', 'r'),
-    E('circle', { cx: 240, cy: 230, r: 44, fill: '#17397A', stroke: '#fff', strokeWidth: 2 }),
-    E('text', { x: 240, y: 226, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 700, fontFamily: 'Clash Display,sans-serif' }, 'Your'),
-    E('text', { x: 240, y: 244, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 700, fontFamily: 'Clash Display,sans-serif' }, 'judgment'),
-    node(80, 84, '#FFD76A', 'Analytical', 52), node(400, 84, '#7FB2FF', 'Intuitive', 52),
-    node(80, 376, '#F2A33A', 'Associative', -42), node(400, 376, '#DCE6FF', 'Reflective', -42));
-
   const sel = loop[stage];
 
   return E('div', { className: 'nfl' }, styles,
 
-    // 1. Hero
-    E('header', { className: 'hero' }, E('div', { className: 'w hero-grid' },
-      E('div', null,
-        E('p', { className: 'eyebrow' }, 'Cognitive Performance Operating System'),
-        E('h1', null, 'Train How You Think.'),
-        E('p', { className: 'sub' }, 'When analysis, instinct and reflection pull in different directions, decisions slow down and vary from one day to the next. NeuralFusion shows you how you think, then trains you to coordinate four thinking modes into one clear, defensible position.'),
-        E('div', { className: 'cta' },
-          E('button', { className: 'btn pri', onClick: () => goCfi('hero') }, 'Take the Free 8-Minute Assessment'),
-          E('button', { className: 'btn ghost', onClick: () => scrollTo('how') }, 'See How It Works')),
-        E('p', { className: 'note' }, 'The Cognitive Fragmentation Index (CFI-2.0): 40 questions, about 8 minutes. Free account, so your result is saved and you can retake and compare. Method and limits are published.'),
-        E('p', { className: 'aud' }, E('a', { href: '#paths', onClick: (e) => { e.preventDefault(); pathway('hero_individual'); scrollTo('paths'); } }, 'Individuals'), E('a', { href: '/academic-partnerships', onClick: () => pathway('hero_academic') }, 'Universities'), E('a', { href: '/organisations', onClick: () => pathway('hero_enterprise') }, 'Organisations'))),
-      E('div', null, figure))),
+    // 1. Hero: one platform, two pathways
+    E('header', { className: 'hero two' }, E('div', { className: 'w' },
+      E('p', { className: 'eyebrow' }, 'NeuralFusion \u00b7 Cognitive Performance Operating System'),
+      E('h1', null, 'Train How You Think.'),
+      E('p', { className: 'sub' }, 'A structured cognitive performance platform that helps people understand, develop and integrate their thinking.'),
+      E('div', { className: 'pcards' },
+        E('div', { className: 'pcard' },
+          E('p', { className: 'tag' }, 'Pathway 1'),
+          E('h2', null, 'Individuals'),
+          E('p', { className: 'who' }, 'For students, professionals, entrepreneurs and anyone interested in developing their thinking abilities.'),
+          E('button', { className: 'btn pri', onClick: () => { pathway('hero_individual'); scrollTo('individuals'); } }, 'Explore Individual Access')),
+        E('div', { className: 'pcard org' },
+          E('p', { className: 'tag' }, 'Pathway 2'),
+          E('h2', null, 'Organisations'),
+          E('p', { className: 'who' }, 'For universities, schools, companies, corporations, government institutions, investors and institutional partners.'),
+          E('button', { className: 'btn', onClick: () => { pathway('hero_organisation'); scrollTo('organisations'); } }, 'Explore Organisational Access'))),
+      E('p', { className: 'micro' }, 'The free 40-question assessment takes about 8 minutes. No account needed to see your results.'))),
+
+    // 2. Individuals
+    section('individuals', '', [
+      h2('individuals', 'For Individuals'),
+      E('p', { key: 'l', className: 'lede who2' }, 'Start free. Pay only if you want to go further with structured training.'),
+      E('div', { key: 'b', className: 'two2' },
+        E('div', { className: 'box' },
+          E('p', { className: 'kick' }, 'Free access'),
+          E('h3', null, 'Start with your own thinking profile'),
+          E('ul', null, ['40-question CFI assessment', 'Personal cognitive profile', 'Foundational thinking exercises', 'Introduction to the Four Thinking Modes', 'Basic progress tracking'].map(t => E('li', { key: t }, t))),
+          E('p', { className: 'note2' }, 'See your results before creating an account. Create one afterwards to save them.'),
+          E('button', { className: 'btn pri', onClick: () => goCfi('individuals_free') }, 'Take the Free Assessment')),
+        E('div', { className: 'box alt2' },
+          E('p', { className: 'kick' }, 'Optional paid training'),
+          E('h3', null, 'Go further when you are ready'),
+          E('ul', null, ['Structured cognitive development programmes', 'Extended training lessons', 'Additional practical exercises', 'Advanced personal development features where available'].map(t => E('li', { key: t }, t))),
+          E('p', { className: 'note2' }, 'Lesson 1 is free. Later lessons and resources are available individually from inside the app.'),
+          E('button', { className: 'btn line', onClick: () => { nfEvent('primary_cta_clicked', { where: 'individuals_training' }); setView('lessons'); } }, 'See the Training')))
+    ]),
+
+    // 3. Organisations
+    section('organisations', 'dark', [
+      h2('organisations', 'For Organisations'),
+      E('p', { key: 'l', className: 'lede who2' }, 'Universities, schools, companies, corporations, government institutions, NGOs, training institutions, investors and strategic partners all start here.'),
+      E('div', { key: 'b', className: 'two2' },
+        E('div', { className: 'box' },
+          E('p', { className: 'kick' }, 'Institutional access'),
+          E('h3', null, 'Develop thinking across a group'),
+          E('ul', null, ['CFI assessment programmes', 'Team and workforce development', 'Structured cognitive training', 'Leadership development programmes', 'Organisational progress reporting', 'Institutional implementation'].map(t => E('li', { key: t }, t))),
+          E('a', { className: 'btn pri', href: '/organisations', onClick: () => pathway('organisation_access') }, 'Explore Organisational Access')),
+        E('div', { className: 'box' },
+          E('p', { className: 'kick' }, 'Business and investment enquiries'),
+          E('h3', null, 'Work with NeuralFusion'),
+          E('ul', null, ['Investment opportunities', 'Strategic partnerships', 'Institutional licensing', 'Enterprise implementation', 'Academic partnerships'].map(t => E('li', { key: t }, t))),
+          E('a', { className: 'btn ghost', href: '/organisations#business-enquiries', onClick: () => pathway('organisation_enquiry') }, 'Send an Enquiry')))
+    ]),
 
     // 2. The problem
     section('problem', 'alt', [
@@ -2368,7 +2413,7 @@ function LandingView({ setView, setShowAuth }) {
          ['4', 'Apply', 'Practise the five-stage Core Loop in real situations.'],
          ['5', 'Review', 'Retake the CFI and examine changes in your reported Coordination and Fragmentation.']
         ].map(([n, t, x]) => E('li', { key: t }, E('span', { className: 'st' }, n), E('h3', null, t), E('p', null, x)))),
-      E('p', { key: 'n', className: 'balance' }, 'These steps describe a method, not a guaranteed result. The CFI is early-stage and not independently validated, and changes in your scores are self-reported.')
+      E('p', { key: 'n', className: 'balance' }, 'These steps describe a method, not a guaranteed result. Changes in your scores are self-reported.')
     ]),
 
     // 4. Four modes
@@ -2405,15 +2450,16 @@ function LandingView({ setView, setShowAuth }) {
         h2('cfi', 'Understand Your Thinking Patterns.'),
         E('p', { className: 'lede' }, 'The Cognitive Fragmentation Index describes how often you use each mode and how well you coordinate them, so you know where to practise.'),
         E('ul', { className: 'chips' }, ['Analytical', 'Intuitive', 'Associative', 'Reflective'].map(t => E('li', { key: t }, t)), E('li', { className: 'co' }, 'Coordination')),
-        E('p', { className: 'facts' }, '40 questions, about 8 minutes. You need a free account so your result is saved and you can compare it when you retake it.'),
+        E('p', { className: 'facts' }, '40 questions, about 8 minutes. No account needed to see your results. Create one afterwards to save them and compare when you retake it.'),
         E('div', { style: { marginTop: 26 } }, E('button', { className: 'btn pri', onClick: () => goCfi('cfi_section') }, 'Take the Free CFI Assessment'))),
       E('div', { className: 'status' },
-        E('h3', null, 'What the CFI is, and is not'),
+        E('h3', null, 'What you get'),
         E('ul', null,
-          E('li', null, 'CFI-2.0 is an early-stage instrument. It has not yet been validated, and we say so on the methodology page.'),
-          E('li', null, 'It is not a clinical or diagnostic test, an intelligence test or a personality label. It gives no IQ-style score.'),
-          E('li', null, 'It describes how you report thinking today. Treat it as a starting point for practice, not a verdict.')),
-        E('p', { style: { marginTop: 16 } }, E('a', { href: '/methodology' }, 'Read the full methodology and its limits'))))),
+          E('li', null, 'A score for each of the four thinking modes, plus Coordination.'),
+          E('li', null, 'Your thinking pattern in plain language.'),
+          E('li', null, 'Two areas to develop first, each with something to try.'),
+          E('li', null, 'A baseline to compare against when you retake it.')),
+        E('p', { style: { marginTop: 16 } }, E('a', { href: '/methodology' }, 'How the CFI works'))))),
 
     // 7. Applications
     section('use', '', [
@@ -2421,31 +2467,18 @@ function LandingView({ setView, setShowAuth }) {
       E('ul', { key: 'u', className: 'uses' }, uses.map(([t, x]) => E('li', { key: t }, E('h3', null, t), E('p', null, x))))
     ]),
 
-    // 8. Pathways
-    section('paths', 'alt', [
-      h2('paths', 'Choose Where to Begin'),
-      E('div', { key: 'p', className: 'paths' },
-        E('div', { className: 'path first' }, E('h3', null, 'For individuals'), E('p', null, 'Understand your thinking patterns. Practise structured cognitive development. Monitor your progress.'),
-          E('button', { className: 'btn pri', onClick: () => goCfi('pathway_individual') }, 'Start Your Development')),
-        E('div', { className: 'path second' }, E('h3', null, 'For universities and research institutions'), E('p', null, 'Explore structured cognitive development programmes, academic collaboration and research partnerships.'),
-          E('a', { className: 'btn line', href: '/academic-partnerships', onClick: () => pathway('academic') }, 'Explore Academic Partnerships')),
-        E('div', { className: 'path third' }, E('h3', null, 'For organisations'), E('p', null, 'Explore team-based cognitive development, structured decision-making practice and organisational programmes.'),
-          E('a', { className: 'btn line', href: '/organisations', onClick: () => pathway('enterprise') }, 'Explore Enterprise')))
-    ]),
-
     // 9. Scientific transparency
     section('science', 'dark', [
-      h2('science', 'Open About What We Know, and What We Don\u2019t'),
-      E('p', { key: 'l', className: 'lede' }, 'You can read how the CFI is built and scored, the framework behind it and its limitations before you take it.'),
+      h2('science', 'Methodology and Research'),
+      E('p', { key: 'l', className: 'lede' }, 'How the CFI is built and scored, the framework behind it, and the current state of the research are published in full.'),
       E('ul', { key: 'k', className: 'links' },
         [['CFI methodology', 'How the instrument is built and scored', '/methodology'],
          ['Research documentation', 'What exists and what is still to do', '/research'],
          ['Four Thinking Modes Framework', 'The framework behind the product', '/thinking'],
          ['Cognitive fragmentation', 'The idea the CFI is named for', '/cognitive-fragmentation'],
-         ['Research limitations', 'Where the current evidence stops', '/methodology'],
+         ['Research status and limitations', 'What exists and where it stops', '/research'],
          ['Academic collaboration', 'For researchers and institutions', '/academic-partnerships']
         ].map(([t, x, u]) => E('li', { key: t }, E('a', { href: u }, t, E('span', null, x))))),
-      E('p', { key: 'f', className: 'fine' }, 'NeuralFusion lists no university partnerships, peer-reviewed publications or institutional endorsements on this page, because none are claimed here.')
     ]),
 
     // Founder + FAQ
@@ -2466,7 +2499,9 @@ function LandingView({ setView, setShowAuth }) {
     E('section', { className: 'final', 'aria-labelledby': 'final-h' }, E('div', { className: 'w' },
       E('h2', { id: 'final-h' }, 'Develop Clearer, More Integrated Thinking.'),
       E('p', null, 'Start by understanding how you think today, then practise it deliberately.'),
-      E('button', { className: 'btn pri', onClick: () => goCfi('final') }, 'Begin with NeuralFusion'))));
+      E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center' } },
+        E('button', { className: 'btn pri', onClick: () => goCfi('final') }, 'Take the Free Assessment'),
+        E('a', { className: 'btn ghost', href: '/organisations', onClick: () => pathway('final_organisation') }, 'Explore Organisational Access')))));
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -2526,7 +2561,7 @@ function NFOnboarding({ user, setView, hasCfi }) {
       E('ul', null, E('li', null, 'Describe your thinking habits today, as you report them.'), E('li', null, 'Give you a starting point and something to compare against later.')),
       E('p', { className: 'nfo-sub' }, 'It cannot:'),
       E('ul', null, E('li', null, 'Diagnose anything, measure intelligence, or label your personality.'), E('li', null, 'Predict how well you will perform or decide.')),
-      E('p', null, 'CFI-2.0 is early-stage and has not yet been validated. ', E('a', { href: '/methodology', style: { color: C.cyan } }, 'Read the methodology and its limits'), '.')),
+      E('p', null, E('a', { href: '/methodology', style: { color: C.cyan } }, 'Read how the CFI works and its limits'), '.')),
     E('div', { key: 4 },
       E('p', null, 'Take the CFI now, or look around first. Your account and progress will be here either way.')),
   ][step];
@@ -3751,7 +3786,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
             E("div", { className: "nf-cp-noprint", style: { textAlign: 'center' } },
               E("button", { type: 'button', onClick: onRetake, style: { background: 'none', border: 'none', color: CP.muted, fontSize: 13, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 } }, 'Retake assessment')),
 
-            E("div", { style: { fontSize: 11.5, color: CP.faint, lineHeight: 1.6, textAlign: 'center', marginTop: 4 } }, `${CFI_VERSION} is an early-stage self-report tool. It is not a diagnosis or a measure of intelligence.`)
+            E("div", { style: { fontSize: 11.5, color: CP.faint, lineHeight: 1.6, textAlign: 'center', marginTop: 4 } }, `Based on your own answers. Not a diagnosis or a measure of intelligence.`, ' ', E('a', { href: '/methodology', style: { color: CP.muted } }, 'How the CFI works'))
           )
         )
       );
@@ -4104,7 +4139,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                 'This assessment is designed to support a wide range of thinking styles, including ADHD, dyslexia, autism, and other neurodivergent profiles. There are no right or wrong answers. Respond based on your typical experience, not how you think you should perform.'
               ),
               React.createElement("div", {style: { fontSize:16, color:AC.muted, lineHeight:1.7, marginBottom:36, maxWidth:560, margin:'0 auto 36px', padding:'16px 20px', background:AC.surfaceAlt, border:`1px solid ${AC.border}`, borderRadius:16, textAlign:'left' }},
-                `The test shows how often you use four ways of thinking (analytical, intuitive, associative and reflective) and how well you switch between them. It is ${CFI_VERSION}, a new, early-stage instrument. It is not a personality test, a mental health check or a diagnosis.`
+                `The test shows how often you use four ways of thinking (analytical, intuitive, associative and reflective) and how well you switch between them. It is not a personality test, a mental health check or a diagnosis.`
               ),
               React.createElement("div", {style: { display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap:16, marginBottom:36, textAlign:'left' }},
                 ['Four scores, one for each way of thinking', 'A Coordination score for how you switch between them', 'A Fragmentation score for how much of your thinking works in separate pieces', 'A lesson and a practice idea to start with', 'A baseline to measure your change against later'].map((item,i)=>(
@@ -4302,7 +4337,7 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
                       ['Current Fragmentation', last.fragmentation + ' / 100'],
                       ['Fragmentation change (lower means more integrated)', (change.F > 0 ? '+' : '') + change.F],
                     ].map((r) => E("div", { key: r[0], style: rowStyle }, E("span", { style: { color: C.text } }, r[0]), E("span", { style: { color: C.text } }, r[1]))),
-                    E("div", { style: { ...small, margin: '14px 0' } }, 'Compared with your first CFI. These are self-reported differences. They do not establish cause or show an objective change in thinking ability, and the CFI is early-stage and not independently validated.'),
+                    E("div", { style: { ...small, margin: '14px 0' } }, 'Compared with your first CFI. These are self-reported differences. They do not establish cause or show an objective change in thinking ability.'),
                     CFI_MODE_ORDER.map(changeRow)),
               E("div", { style: { ...eyebrow, marginTop: 20 } }, 'Your tests'),
               hist.slice().reverse().map((r, i) => E("div", { key: r.id || i, style: rowStyle },
@@ -5096,33 +5131,27 @@ function HomeView({ setView, user, setShowAuth, cfiResult, cfiHistory, lessonPro
     // ═══════════════════════════════════════════════════════════════════
     // ── Grouped public navigation (signed-out menu and footer) ─────────
     const NF_LINK_GROUPS = [
-      { title: 'DISCOVER', items: [
-        { label: 'What is NeuralFusion?', href: '/' },
-        { label: 'Four Thinking Modes', href: '/thinking' },
-        { label: 'Core Loop', href: '/#core-loop' },
-        { label: 'Cognitive Fragmentation', href: '/cognitive-fragmentation' },
-        { label: 'CFI Methodology', href: '/methodology' },
-      ] },
       { title: 'INDIVIDUALS', items: [
-        { label: 'Take the CFI', v: 'cfi' },
-        { label: 'Training', v: 'lessons' },
+        { label: 'Individual Access', href: '/#individuals' },
+        { label: 'Take the Free CFI', v: 'cfi' },
+        { label: 'Cognitive Training', v: 'lessons' },
         { label: 'Practise Your Thinking', v: 'practice' },
         { label: 'Executive Programme', href: '/executive' },
       ] },
-      { title: 'ACADEMIA', items: [
-        { label: 'Academic Programme', href: '/academic-partnerships' },
-        { label: 'Research Collaboration', href: '/academic-partnerships#research-collab' },
-        { label: 'Institutional Enquiries', href: '/academic-partnerships#enquire' },
-      ] },
       { title: 'ORGANISATIONS', items: [
-        { label: 'Enterprise Programme', href: '/organisations' },
+        { label: 'Organisational Access', href: '/organisations' },
         { label: 'Team Development', v: 'teams' },
-        { label: 'Request a Demonstration', href: '/organisations#enquire' },
+        { label: 'Academic Partnerships', href: '/academic-partnerships' },
+        { label: 'Business and Investment Enquiries', href: '/organisations#business-enquiries' },
       ] },
-      { title: 'INSIGHTS', items: [
-        { label: 'Articles', href: '/blog' },
-        { label: 'Research', href: '/research' },
+      { title: 'LEARN', items: [
+        { label: 'Four Thinking Modes', href: '/thinking' },
+        { label: 'Core Loop', href: '/#core-loop' },
+        { label: 'Cognitive Fragmentation', href: '/cognitive-fragmentation' },
         { label: 'Decision-making', href: '/decision-making' },
+        { label: 'CFI Methodology', href: '/methodology' },
+        { label: 'Research', href: '/research' },
+        { label: 'Articles', href: '/blog' },
       ] },
       { title: 'ABOUT', items: [
         { label: 'Mission', href: '/about#mission' },
