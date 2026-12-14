@@ -13,36 +13,31 @@ import re, sys, os, glob
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = _HERE if os.path.exists(os.path.join(_HERE, 'index.html')) else os.path.dirname(_HERE)
-VER = '3'
+VER = '5'
 
 # (id, label, [(label, href)])  Labels and order mirror NF_LINK_GROUPS in app.js.
 GROUPS = [
-    ('discover', 'Discover', [
-        ('What is NeuralFusion?', '/'),
+    ('individuals', 'Individuals', [
+        ('Individual Access', '/#individuals'),
+        ('Take the Free CFI', '/?view=cfi'),
+        ('Cognitive Training', '/?view=lessons'),
+        ('Practise Your Thinking', '/?view=practice'),
+        ('Executive Programme', '/executive'),
+    ]),
+    ('organisations', 'Organisations', [
+        ('Organisational Access', '/organisations'),
+        ('Team Development', '/?view=teams'),
+        ('Academic Partnerships', '/academic-partnerships'),
+        ('Business and Investment Enquiries', '/organisations#business-enquiries'),
+    ]),
+    ('learn', 'Learn', [
         ('Four Thinking Modes', '/thinking'),
         ('Core Loop', '/#core-loop'),
         ('Cognitive Fragmentation', '/cognitive-fragmentation'),
-        ('CFI Methodology', '/methodology'),
-    ]),
-    ('individuals', 'Individuals', [
-        ('Take the CFI', '/?view=cfi'),
-        ('Cognitive Training', '/?view=lessons'),
-        ('Executive Programme', '/executive'),
-    ]),
-    ('academia', 'Academia', [
-        ('Academic Programme', '/academic-partnerships'),
-        ('Research Collaboration', '/academic-partnerships#research-collab'),
-        ('Institutional Enquiries', '/academic-partnerships#enquire'),
-    ]),
-    ('organisations', 'Organisations', [
-        ('Enterprise Programme', '/organisations'),
-        ('Team Development', '/?view=teams'),
-        ('Request a Demonstration', '/organisations#enquire'),
-    ]),
-    ('insights', 'Insights', [
-        ('Articles', '/blog'),
-        ('Research', '/research'),
         ('Decision-making', '/decision-making'),
+        ('CFI Methodology', '/methodology'),
+        ('Research', '/research'),
+        ('Articles', '/blog'),
     ]),
     ('about', 'About', [
         ('Mission', '/about#mission'),
@@ -107,7 +102,7 @@ def pages():
     files = sorted(glob.glob(os.path.join(ROOT, '*.html')) + glob.glob(os.path.join(ROOT, 'blog', '*.html')))
     for f in files:
         rel = os.path.relpath(f, ROOT).replace(os.sep, '/')
-        if rel not in SKIP: yield f, rel
+        if rel not in SKIP and os.path.getsize(f) > 0: yield f, rel  # an empty file (privacy.html in this upload) has no header to rewrite
 
 
 def transform(s, rel):
