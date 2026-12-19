@@ -19,6 +19,10 @@ NeuralFusion was founded by Life Edet. Its focus is human cognitive agency: deve
 - [Executive Programme](https://tryneuralfusion.com/executive): individual assessment, Core Loop and Decision Room for founders and senior leaders
 - [Contact](https://tryneuralfusion.com/contact): enquiry pathways
 
+## Books
+
+- [The Architecture of Human Thinking](https://tryneuralfusion.com/architecture-of-human-thinking): book by Life Edet on how human thinking works and four modes of thinking (analytical, intuitive, associative, reflective); ebook available via Selar
+
 ## Research
 
 - [Research & Publications](https://tryneuralfusion.com/research): founder paper (SSRN 2026), CFI research status and academic collaboration. The paper is not described as peer-reviewed journal articles and the CFI is not independently validated
