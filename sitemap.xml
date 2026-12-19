@@ -171,4 +171,12 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Book landing page: The Architecture of Human Thinking -->
+  <url>
+    <loc>https://tryneuralfusion.com/architecture-of-human-thinking</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>
